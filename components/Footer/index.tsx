@@ -39,7 +39,7 @@ export default function Footer({ photoLocation }: { photoLocation?: "page" | "lo
               </li>
               {photoLocation && (
                 <li>
-                  <Link href="/photos" className="link-fade font-medium" aria-current={photoLocation}>
+                  <Link href="/photos" className="link-fade font-medium underline decoration-neutral-400/60 underline-offset-4" aria-current={photoLocation}>
                     Photos
                   </Link>
                 </li>
