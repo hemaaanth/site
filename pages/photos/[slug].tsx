@@ -1,14 +1,14 @@
-import { Lock, LockOpen } from 'lucide-react'
 import type { GetServerSideProps } from 'next'
 import { useRouter } from 'next/router'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 
+import LockIndicator from '../../components/LockIndicator'
 import PhotoGallery from '../../components/PhotoGallery'
 import PhotoPage from '../../components/PhotoPage'
 import { galleryPhotos, galleryTiles, photoAccess, setPhotoHeaders, type GalleryPhoto, type GalleryTile } from '../../lib/photos'
 
 type Props = { state: 'locked'; slug: string; title: string; tiles: GalleryTile[] } | { state: 'unavailable' } |
-  { state: 'allowed'; slug: string; title: string; photos: GalleryPhoto[] }
+  { state: 'allowed'; slug: string; title: string; photos: GalleryPhoto[]; requiresPassword: boolean }
 
 const errors = {
   wrong: 'Incorrect password.',
@@ -21,7 +21,7 @@ const errors = {
 
 type UnlockStatus = 'idle' | 'pending' | 'opening' | keyof typeof errors
 
-function UnlockForm({ slug, onReveal }: { slug: string; onReveal: (moveFocus: boolean) => void }) {
+function UnlockForm({ slug, compact, onReveal }: { slug: string; compact: boolean; onReveal: (moveFocus: boolean) => void }) {
   const router = useRouter()
   const curtain = useRef<HTMLDivElement>(null)
   const bar = useRef<HTMLDivElement>(null)
@@ -84,7 +84,7 @@ function UnlockForm({ slug, onReveal }: { slug: string; onReveal: (moveFocus: bo
   }
 
   return (
-    <div ref={curtain} className="photo-curtain" data-opening={opening || undefined}>
+    <div ref={curtain} className={compact ? "photo-unlock-header" : "photo-curtain"} data-opening={opening || undefined}>
       <form
         onSubmit={submit}
         method="post"
@@ -96,7 +96,7 @@ function UnlockForm({ slug, onReveal }: { slug: string; onReveal: (moveFocus: bo
         <label id="gallery-password-label" htmlFor="gallery-password" className="sr-only">
           Gallery password
         </label>
-        <div ref={bar} className="photo-unlock-bar" data-error={error ? 'true' : undefined}>
+        <div ref={bar} className={compact ? "mx-search photo-unlock-compact-bar" : "photo-unlock-bar"} data-error={error ? 'true' : undefined}>
           <input
             ref={input}
             id="gallery-password"
@@ -112,10 +112,7 @@ function UnlockForm({ slug, onReveal }: { slug: string; onReveal: (moveFocus: bo
             required
           />
           <button type="submit" className="mx-btn mx-btn-accent" aria-disabled={pending}>
-            <span className="photo-lock-icon" aria-hidden="true">
-              <Lock size={15} />
-              <LockOpen size={15} />
-            </span>
+            <LockIndicator state={opening ? 'unlocked' : 'locked'} size={compact ? 12 : 15} />
             Unlock
           </button>
         </div>
@@ -129,6 +126,7 @@ function UnlockForm({ slug, onReveal }: { slug: string; onReveal: (moveFocus: bo
 
 export default function GalleryPage(props: Props) {
   const { query } = useRouter()
+  const compact = query.unlock === 'header'
   const rounded = query.style !== 'square'
   const gap = query.gap === '2' ? 2 : query.gap === '4' ? 4 : 8
   const wide = props.state === 'locked' ? props.tiles.length > 0 : props.state === 'allowed' && props.photos.length > 0
@@ -143,12 +141,18 @@ export default function GalleryPage(props: Props) {
     }
   }, [props.state])
 
+  const lock = props.state === 'locked' ? 'locked' : props.state === 'allowed' && props.requiresPassword ? 'unlocked' : undefined
+  const unlockForm = props.state === 'locked' && (
+    <UnlockForm slug={props.slug} compact={compact} onReveal={moveFocus => { restoreFocus.current = moveFocus }} />
+  )
+
   return (
-    <PhotoPage title={title} gallery wide={wide}>
+    <PhotoPage title={title} gallery wide={wide} lock={lock}
+      headerActions={compact && lock ? <div className="photo-header-actions">{unlockForm}</div> : undefined}>
       {props.state === 'unavailable' ? <p>This gallery is unavailable right now.</p> : (
         <div ref={gallery} tabIndex={-1} role="region" aria-label="Photo gallery" key={props.slug}>
           <PhotoGallery gap={gap} rounded={rounded} slug={props.slug} tiles={props.state === 'allowed' ? props.photos : props.tiles} locked={props.state === 'locked'}>
-            {props.state === 'locked' && <UnlockForm slug={props.slug} onReveal={moveFocus => { restoreFocus.current = moveFocus }} />}
+            {!compact && unlockForm}
           </PhotoGallery>
         </div>
       )}
@@ -167,7 +171,7 @@ export const getServerSideProps: GetServerSideProps<Props> = async ({ params, re
     if (tiles) {
       if (access.state === 'locked') return { props: { state: 'locked', slug, title: access.gallery.title, tiles } }
       const photos = galleryPhotos(access.gallery, tiles)
-      if (photos) return { props: { state: 'allowed', slug, title: access.gallery.title, photos } }
+      if (photos) return { props: { state: 'allowed', slug, title: access.gallery.title, photos, requiresPassword: access.gallery.access === 'locked' } }
     }
   }
   res.statusCode = 503

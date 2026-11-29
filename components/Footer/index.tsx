@@ -1,11 +1,15 @@
 import Link from "next/link";
 
+import LockIndicator, { type LockState } from "../LockIndicator";
+
 export default function Footer({
   photoLocation,
+  photoLock,
   rule = true,
   spacing = "default",
 }: {
   photoLocation?: "page" | "location";
+  photoLock?: LockState;
   rule?: boolean;
   spacing?: "default" | "flush";
 }) {
@@ -30,6 +34,17 @@ export default function Footer({
                 Posts
               </Link>
               </li>
+              {photoLocation && (
+                <li>
+                  <Link href="/photos" className="link-fade inline-flex items-center gap-1 font-medium underline decoration-neutral-400/60 underline-offset-4" aria-current={photoLocation}>
+                    Photos
+                    {photoLock && <>
+                      <LockIndicator state={photoLock} size={12} />
+                      <span className="sr-only"> · Gallery {photoLock}</span>
+                    </>}
+                  </Link>
+                </li>
+              )}
               <li>
               <Link href="/studio" className="link-fade">
                 Studio
@@ -45,13 +60,6 @@ export default function Footer({
                 Colophon
               </Link>
               </li>
-              {photoLocation && (
-                <li>
-                  <Link href="/photos" className="link-fade font-medium underline decoration-neutral-400/60 underline-offset-4" aria-current={photoLocation}>
-                    Photos
-                  </Link>
-                </li>
-              )}
             </ul>
           </div>
         </div>

@@ -131,16 +131,16 @@
   box-shadow: 0 0 0 3px var(--highcharts-highlight-color-20), var(--photo-gate-shadow);
 }
 
-.photo-unlock-bar[data-error='true'] {
+:is(.photo-unlock-bar, .photo-unlock-compact-bar)[data-error='true'] {
   border-color: var(--photo-gate-error-border);
 }
 
-.photo-unlock-bar[data-error='true']:has(input:focus) {
+:is(.photo-unlock-bar, .photo-unlock-compact-bar)[data-error='true']:has(input:focus) {
   border-color: var(--photo-gate-error);
   box-shadow: 0 0 0 3px var(--photo-gate-error-ring), var(--photo-gate-shadow);
 }
 
-.photo-unlock input {
+.photo-unlock-bar input {
   flex: 1 1 0%;
   width: 0;
   min-width: 0;
@@ -159,39 +159,55 @@
   box-shadow: none;
 }
 
-.photo-unlock input::placeholder {
+.photo-unlock-bar input::placeholder {
   color: var(--photo-gate-placeholder);
   opacity: 1;
 }
 
-.photo-unlock input[readonly] {
+.photo-unlock-bar input[readonly] {
   color: var(--highcharts-neutral-color-60);
 }
 
-.photo-unlock .mx-btn {
+.photo-unlock-bar .mx-btn {
   flex: none;
   justify-content: center;
   height: 2.25rem;
   padding-inline: 0.875rem;
 }
 
-.photo-lock-icon {
+.lock-indicator {
   position: relative;
-  width: 15px;
-  height: 15px;
+  display: inline-block;
   flex: none;
 }
 
-.photo-lock-icon svg {
+.lock-indicator svg {
   position: absolute;
   inset: 0;
   transition: opacity 100ms ease-out, transform 100ms ease-out;
 }
 
-.photo-lock-icon svg + svg { opacity: 0; transform: translateY(2px); }
-.photo-curtain[data-opening] .photo-lock-icon svg:first-child { opacity: 0; transform: translateY(-2px); }
-.photo-curtain[data-opening] .photo-lock-icon svg + svg { opacity: 1; transform: none; }
-.photo-curtain[data-opening] .photo-unlock { pointer-events: none; }
+.lock-indicator svg + svg { opacity: 0; transform: translateY(2px); }
+.lock-indicator[data-unlocked] svg:first-child { opacity: 0; transform: translateY(-2px); }
+.lock-indicator[data-unlocked] svg + svg { opacity: 1; transform: none; }
+[data-opening] > .photo-unlock { pointer-events: none; }
+
+.photo-header-actions {
+  min-height: 2.5rem;
+  margin-bottom: 1.25rem;
+  margin-inline-start: auto;
+  width: min(100%, 16rem);
+}
+
+.photo-unlock-header .photo-unlock { width: 100%; }
+.photo-unlock .photo-unlock-compact-bar { width: 100%; min-width: 0; }
+.photo-unlock-compact-bar input { width: 0; }
+
+@media (min-width: 640px) {
+  .photo-header { display: flex; justify-content: space-between; gap: 1rem; }
+  .photo-header-actions { flex-shrink: 0; margin-bottom: 0; }
+  .photo-unlock-header .photo-unlock-error { inset: auto 0 calc(100% + 0.25rem); }
+}
 
 .photo-unlock-error {
   position: absolute;
@@ -215,14 +231,14 @@
 }
 
 @media (max-width: 599px), (pointer: coarse) {
-  .photo-unlock input {
+  .photo-unlock-bar input, .photo-unlock-compact-bar input {
     font-size: 1rem;
     font-variation-settings: 'opsz' 16;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .photo-unlock-bar, .photo-lock-icon svg {
+  .photo-unlock-bar, .lock-indicator svg {
     transition: none;
   }
 }
