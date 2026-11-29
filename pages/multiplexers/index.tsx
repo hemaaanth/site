@@ -119,7 +119,7 @@ export default function Multiplexers({ tools, longTail, date, asOf }: PageProps)
 
         <div className="prose-custom mx-prose">
           <H2>Methodology</H2>
-          <p data-pp="pp_mvewzmzk3axe">An agent swarm running in a Daytona sandbox is dispatched against an app domain to collect metadata and score the app on five dimensions.</p>
+          <p data-pp="pp_mvewzmzk3axe">An agent swarm running in cloud sandboxes checks each app, benchmarks real startup and switching speed where possible, and scores it on five dimensions.</p>
           <p>
             Reach is how widely the tool is used: dominant, major, established, emerging or niche. Quantitative data incl. GitHub stars, X followers, and social
             media mentions are taken into account, but so are qualitative measures such as the sentiment of those mentions.

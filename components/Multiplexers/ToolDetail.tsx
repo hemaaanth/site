@@ -157,8 +157,8 @@ export function ToolDetail({ tool, scored, overall, compared = false, compareFul
               <li className="mx-feats-why">
                 <span>
                   {tierWord('pace', scored.dims.pace) === 'dormant'
-                    ? 'No sign of life in the window we look at, or the maker has called it.'
-                    : 'Set by the busiest cadence signal, capped by how recently anything happened.'}
+                    ? 'No recent releases or commits, or the maker called it.'
+                    : 'How fast it ships, capped by how recently it shipped.'}
                 </span>
               </li>
               {scored.paceSignals
