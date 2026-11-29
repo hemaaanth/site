@@ -38,7 +38,7 @@ test('photo routes protect HTML, page data, and all image variants', async () =>
     assert.equal(response.status, 200)
     const html = await response.text()
     assert.match(html, /<h1[^>]*>Photos<\/h1>/)
-    assert.match(html, /class="list-container"/)
+    assert.match(html, /class="list-container photo-page-content"/)
     assert.match(html, /<footer[^>]*>[\s\S]*href="\/colophon"/)
     assert.match(html, /Each photo gallery has its own link\. Some galleries require a password\./)
     assert.doesNotMatch(html, /<nav|Mountain light|Long horizons|Private ridge names/)

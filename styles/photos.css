@@ -1,3 +1,5 @@
+.photo-page-content { grid-template-columns: minmax(0, 1fr); }
+
 .photo-mosaic {
   --photo-edge: rgb(0 0 0 / 10%);
   --photo-gap: 0.5rem;

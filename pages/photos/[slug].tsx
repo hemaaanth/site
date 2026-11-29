@@ -48,7 +48,7 @@ function UnlockForm({ slug }: { slug: string }) {
       }
       if (response.status === 401) {
         setStatus('wrong')
-        input.current?.select()
+        input.current?.focus()
         return
       }
       setStatus(response.status === 429 ? 'limited' : response.status === 400 ? 'input' :

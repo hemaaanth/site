@@ -17,9 +17,7 @@ export default function PhotoPage({ title = 'Photos', children }: { title?: stri
               {title}
             </h1>
           </header>
-          <section className="list-container">
-            <div className="list-content-wide min-w-0">{children}</div>
-          </section>
+          <section className="list-container photo-page-content">{children}</section>
         </div>
       </Main>
     </>
