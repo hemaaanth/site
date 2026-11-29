@@ -2961,7 +2961,7 @@
         "agents.geminiCli": "Not in the agent registry at v2.0.2; the 1.0.4 changelog notes the docs deprecated Gemini CLI in favour of Antigravity.",
         "agents.opencode": "Hook-based status via `session.status` / `permission.asked`, follow-ups, `--session` resume; also a T3 chat panel provider.",
         "agents.cursorAgent": "`cursor-agent` is in the registry, but Cursor exposes no permission event so Cate does not show a waiting state for it (blog, July 2026).",
-        "agents.pi": "A July 2026 blog post lists Pi among the six hooked CLIs, but the agent registry at v2.0.2 has only claude-code, codex, cursor, grok, kiro and opencode, and the Pi-based in-app agent no longer appears in package.json.",
+        "agents.pi": "A July 2026 blog post listed Pi among six hooked CLIs, but v2.0.2 registers only Claude Code, Codex, Cursor, Grok, Kiro, and OpenCode, and the Pi-based in-app agent is gone.",
         "agents.anyCli": "Run 'any agent CLI' in a Cate terminal, but lifecycle status, needs-you notifications, session resume and orchestration only work for the six registered CLIs whose hook APIs Cate bridges; anything else is a plain terminal.",
         "agents.builtIn": "Embeds T3 Code chat panels to drive external CLIs; ships no model router or built-in agent loop of its own.",
         "isolation.worktrees": "Type what you are working on and Cate creates the worktree under `.cate`, gives it a colour, a territory on the canvas and its own terminals; branch off a local branch, remote branch or open PR. Agent workers can be spawned into isolated worktrees via the CLI.",
@@ -2978,7 +2978,7 @@
         "orchestration.voice": "Only a macOS microphone entitlement so Claude Code's own voice input works inside a Cate terminal; Cate has no dictation or voice mode.",
         "collaboration.multiUser": "Single-user desktop app with no accounts or sign-in.",
         "collaboration.sharedSessions": "Nothing documented; all state is local JSON files under the project's `.cate/` directory.",
-        "openness.openSource": "MIT licence on the whole Electron app (LICENSE file, package.json).",
+        "openness.openSource": "MIT-licensed across the full Electron app.",
         "openness.selfHostable": "No vendor server in the working path; the only outbound traffic is always-on crash reporting and usage analytics (Sentry plus 0-AI's analytics) and update checks against GitHub releases.",
         "openness.byoSubscription": "Agent requests go directly from your machine to the provider you configure, using credentials stored locally; Cate does not proxy or log them.",
         "openness.telemetryOptOut": "Privacy page and 1.3.1 changelog: crash reporting and anonymous usage analytics in packaged builds are 'always on, are not optional, and cannot be turned off'; the Settings toggle was removed in 1.3.1. Source confirms the notice is informational only.",
@@ -4670,7 +4670,7 @@
         "isolation.diffReview": "Git diff and Review work in the Local side panel only; Cloud threads do not support them.",
         "isolation.prCreation": "Cloud threads include an 'Open pull request' menu action that has the agent open a PR from the branch.",
         "orchestration.crossAgentMessaging": "The lead thread can check, message, stop, and archive its child threads, and Cloudroom notifies it when a child finishes.",
-        "openness.selfHostable": "The Apache-2.0 desktop app runs Local without an account and can connect to a user-run Core by URL/token; the hosted Cloud sandbox service itself is not published for self-hosting (GUI/core READMEs).",
+        "openness.selfHostable": "The Apache-2.0 desktop app runs locally without an account and connects to a self-hosted Core by URL and token; the hosted Cloud sandbox service itself is not self-hostable.",
         "openness.pluginSystem": "Ships a GUI plugin SDK and loader for custom composer actions, menus, banners, and rich-text behavior.",
         "openness.apiOrMcp": "The bundled room-cli can start, message and inspect Cloudroom threads; the self-hosted Core documents an HTTP API.",
         "openness.telemetryOptOut": "The privacy policy documents Settings → “Share usage data and setup errors” and room-cli settings general telemetryEnabled false; it also lists separate switches for title renaming and agent feedback."
@@ -11207,7 +11207,7 @@
         "feel": 3,
         "polishRationale": "Users report a video workspace that opened blank or failed to start on Windows, cloud login and the plugin marketplace returning 502 errors, and a 404 on the website download link. None of the user reports found describe crashes or lost work in the agent workspace itself.",
         "depthRationale": "Isolated workspaces, a hosted runtime and team deployment. Agent coordination is partial; skips diff review, a PR or merge flow, a task board, automations and checkpoints.",
-        "feelRationale": "Standard Electron desktop shell with a React/Vite frontend's architecture section; no first-party performance claims (native/GPU-rendered, etc.) and no user reports of jank or speed were found in a search for 'iPolloWork slow OR fast OR laggy'."
+        "feelRationale": "Standard Electron desktop shell with a React and Vite frontend; no native or GPU-accelerated rendering claims and no notable lag or speed complaints from users."
       },
       "status": {
         "lifecycle": "active",
@@ -12416,7 +12416,7 @@
         "feel": 3,
         "polishRationale": "My call: solid, not refined. The docs are thorough and releases ship very fast with detailed changesets, but the Agent Manager is one panel inside a large IDE extension, and an open GitHub issue describes its own notification system as inconsistent.",
         "depthRationale": "Worktree-isolated sessions, an in-panel PR review and merge flow, checkpoints with restore, task subagents plus a Swarm message board, a Cloud Agent and team seats. The task board and scheduled triggers are partial.",
-        "feelRationale": "A VS Code/JetBrains extension (webview-based panel, not a native or GPU-rendered app), so the architecture caps it at 'fine' by default. A targeted search found mixed signals: a GitHub issue reporting 'severe performance degradation, extremely slow API calls' and a Reddit thread asking 'why is Kilo Code so slow' (largely attributed to upstream model/API latency rather than the UI itself), against a third-party comparison calling it 'fast and lightweight' versus Cursor. No consistent, UI-specific jank complaints distinct from model latency were found, so scored as a typical, unremarkable extension rather than notably slow or fast."
+        "feelRationale": "A VS Code and JetBrains webview extension rather than a native GPU-rendered app. User feedback mixes complaints about upstream API/model latency with praise for feeling lighter than Cursor, pointing to typical IDE-extension responsiveness."
       },
       "status": {
         "lifecycle": "active",
@@ -14537,7 +14537,7 @@
         "feel": 3,
         "polishRationale": "Users of the relaunched platform file a modest stream of bugs that get fixed. In September 2026 a user reported that the event stream closed every connection after about 16 s and another reported a resumed thread stuck permanently; both issues are closed. A user in October 2026 found a docs example that did not run.",
         "depthRationale": "Four pluggable sandbox providers plus your own machines, subagents with configurable fan-out, RBAC for teams and durable execution with resume. Skips diff review, a PR or merge flow, a task board and automations.",
-        "feelRationale": "No first-party performance claims or architecture deep-dive were found for the relaunched platform, and a targeted search for 'Omnara slow OR fast OR laggy' surfaced no user reports of jank or speed either way (only App Store/GitHub/LinkedIn/Reddit listings). The backend is Go (per go.mod) with a Postgres durability layer and a Next.js-style web dashboard; built-in tool results over 50 KiB are automatically spilled to files to keep the model's context (and by extension the UI) responsive (Sept 18 2026 changelog). Scored in the middle: professionally engineered, but the rewrite was only weeks old when researched in September 2026, too early for real user sentiment."
+        "feelRationale": "Built on a Go backend with Postgres durability and a Next.js web dashboard, automatically spilling large tool outputs (>50 KiB) to files so long sessions do not bog down the UI. Still too early after its rewrite for broad user sentiment on speed."
       },
       "status": {
         "lifecycle": "active",
@@ -14684,7 +14684,7 @@
         "openness.byoSubscription": "Claude Pro/Max and ChatGPT plans are used through the official `claude`/`codex` CLIs; API keys, gateways and Databricks profiles are the other credential kinds. Omnigent resells no tokens.",
         "openness.telemetryOptOut": "Anonymous telemetry is on by default since v0.6.0; off via OMNIGENT_ANALYTICS=0, DO_NOT_TRACK=1 or telemetry: false in ~/.omnigent/config.yaml.",
         "openness.pluginSystem": "Python entry-point plugins add first-class community agent harnesses and custom cloud sandbox providers.",
-        "openness.apiOrMcp": "REST API (openapi.json in repo, machine tokens via client_credentials) and a Python SDK (omnigent-client). An MCP server for Omnigent itself is on the launch-blog roadmap, not shipped; agents consume MCP servers as tools."
+        "openness.apiOrMcp": "Ships a REST API with OpenAPI spec (machine tokens via client_credentials) and a Python SDK (`omnigent-client`). Agents consume MCP servers, while exposing Omnigent itself as an MCP server remains on the roadmap."
       },
       "supportedAgents": [
         "Claude Code",
@@ -19883,7 +19883,7 @@
       "authorNote": null,
       "editorial": {
         "reach": 2,
-        "reachRationale": "Product-specific X account has just 1,203 followers (last post on October 14, 2026, so not abandoned) and no public Discord was found; the disambiguated HN query returns only two stories, topped by a first-party security post at 14 points with zero comments, thin community signal, and there is no GitHub/download data to weigh since it is closed-source. Set against 14+ months of weekly changelogs, a real Free/Pro $128/Enterprise pricing ladder, and YC/ed-tech discounts implying some paying teams; discounted the site's own \"well-funded\" claim since no funding round or size is disclosed anywhere found.",
+        "reachRationale": "Small public footprint: 1,203 X followers, no public Discord, and minimal HN traction, with no public install counts since it is closed source. Balanced against 14+ months of weekly releases and an active Free, $128 Pro, and Enterprise pricing ladder.",
         "polish": 3,
         "depth": 4,
         "feel": 3,
@@ -20531,7 +20531,7 @@
       "authorNote": null,
       "editorial": {
         "reach": 2,
-        "reachRationale": "A weekly changelog and a handful of named customers on the homepage (Kernel, Tilt, Whop, Conduit, Collabrios) show real, active usage, but community signals are minimal: an X account with ~8.5k followers, a product Discord with only 9 members, and official SDK/MCP npm packages downloading in the low hundreds per month. HN queries return only name-collision noise (a similarly named 'Tambo' React UI toolkit, and unrelated launches) so no genuine public-launch discussion was found; the founders' prior company (Astronomer.io) was discounted as not being this product.",
+        "reachRationale": "Weekly changelogs and named customers (Kernel, Tilt, Whop, Conduit, Collabrios) show real team usage, though community traction stays modest (~8.5k X followers, tiny Discord, low-hundreds monthly SDK installs, and little public HN discussion).",
         "polish": 4,
         "depth": 3,
         "feel": 4,
@@ -23266,7 +23266,7 @@
         "feel": 3,
         "polishRationale": "GitHub issues filed by users in 2026 report bugs at the margins, such as a release that would not run on Intel Macs, a clipped onboarding card and archived workspaces that keep running; most were closed. An HN commenter in March 2026 called the interface nice but very early stage, and Windows is still alpha.",
         "depthRationale": "Managed worktrees, SSH, Docker and Coder runtimes, subagents and a diff view. PR handling and the automation CLI are partial; skips a task board, team sessions and checkpoints.",
-        "feelRationale": "The docs identify an Electron app, and package.json uses React and Electron. No first-party speed claim or credible product-specific lag report was found, so a typical web-rendered interface supports a neutral feel."
+        "feelRationale": "A standard Electron and React desktop app with no native-renderer claims and no notable user reports of lag or standout speed."
       },
       "status": {
         "lifecycle": "active",
