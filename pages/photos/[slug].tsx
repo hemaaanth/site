@@ -1,3 +1,4 @@
+import { Lock, LockOpen } from 'lucide-react'
 import type { GetServerSideProps } from 'next'
 import { useRouter } from 'next/router'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
@@ -18,14 +19,17 @@ const errors = {
   cookie: 'Allow cookies and try again.',
 } as const
 
-type UnlockStatus = 'idle' | 'pending' | keyof typeof errors
+type UnlockStatus = 'idle' | 'pending' | 'opening' | keyof typeof errors
 
 function UnlockForm({ slug, onReveal }: { slug: string; onReveal: (moveFocus: boolean) => void }) {
   const router = useRouter()
+  const curtain = useRef<HTMLDivElement>(null)
+  const bar = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLInputElement>(null)
   const [status, setStatus] = useState<UnlockStatus>('idle')
-  const pending = status === 'pending'
-  const error = status === 'idle' || status === 'pending' ? '' : errors[status]
+  const opening = status === 'opening'
+  const pending = status === 'pending' || opening
+  const error = status in errors ? errors[status as keyof typeof errors] : ''
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -33,6 +37,8 @@ function UnlockForm({ slug, onReveal }: { slug: string; onReveal: (moveFocus: bo
     const form = event.currentTarget
     const password = new FormData(form).get('password')
     setStatus('pending')
+    const animate = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    let fade: Animation | undefined
     try {
       const response = await fetch(`/api/photos/${slug}/unlock`, {
         method: 'POST',
@@ -44,6 +50,14 @@ function UnlockForm({ slug, onReveal }: { slug: string; onReveal: (moveFocus: bo
         body: JSON.stringify({ password }),
       })
       if (response.status === 204) {
+        setStatus('opening')
+        if (animate) {
+          fade = curtain.current?.animate(
+            [{ opacity: 1, offset: 0 }, { opacity: 1, offset: 0.35 }, { opacity: 0, offset: 1 }],
+            { duration: 360, fill: 'forwards', easing: 'ease-out' },
+          )
+          await fade?.finished
+        }
         onReveal(form.contains(document.activeElement))
         await router.replace(router.asPath, undefined, { scroll: false })
         setStatus('cookie')
@@ -52,17 +66,25 @@ function UnlockForm({ slug, onReveal }: { slug: string; onReveal: (moveFocus: bo
       if (response.status === 401) {
         setStatus('wrong')
         input.current?.focus()
+        if (animate) {
+          bar.current?.animate(
+            [0, -5, 4, -2, 0].map(x => ({ transform: `translateX(${x}px)` })),
+            { duration: 230, easing: 'ease-out' },
+          )
+        }
         return
       }
       setStatus(response.status === 429 ? 'limited' : response.status === 400 ? 'input' :
         response.status >= 500 ? 'unavailable' : 'connection')
     } catch {
       setStatus('connection')
+    } finally {
+      fade?.cancel()
     }
   }
 
   return (
-    <div className="photo-curtain">
+    <div ref={curtain} className="photo-curtain" data-opening={opening || undefined}>
       <form
         onSubmit={submit}
         method="post"
@@ -74,7 +96,7 @@ function UnlockForm({ slug, onReveal }: { slug: string; onReveal: (moveFocus: bo
         <label id="gallery-password-label" htmlFor="gallery-password" className="sr-only">
           Gallery password
         </label>
-        <div className="photo-unlock-bar" data-error={error ? 'true' : undefined}>
+        <div ref={bar} className="photo-unlock-bar" data-error={error ? 'true' : undefined}>
           <input
             ref={input}
             id="gallery-password"
@@ -90,6 +112,10 @@ function UnlockForm({ slug, onReveal }: { slug: string; onReveal: (moveFocus: bo
             required
           />
           <button type="submit" className="mx-btn mx-btn-accent" aria-disabled={pending}>
+            <span className="photo-lock-icon" aria-hidden="true">
+              <Lock size={15} />
+              <LockOpen size={15} />
+            </span>
             Unlock
           </button>
         </div>

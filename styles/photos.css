@@ -13,6 +13,27 @@
   gap: 0;
 }
 
+.photo-mosaic {
+  position: relative;
+  --photo-rule: color-mix(in srgb, var(--color-neutral-500) 10%, var(--color-gray-50));
+}
+
+.dark .photo-mosaic { --photo-rule: var(--color-neutral-900); }
+
+/* Each shared edge is drawn once, without changing tile dimensions. */
+.photo-tile::after,
+.photo-mosaic::after {
+  position: absolute;
+  inset: 0;
+  border: 0 solid var(--photo-rule);
+  pointer-events: none;
+  content: '';
+}
+
+.photo-tile::after { border-block-start-width: 1px; border-inline-start-width: 1px; }
+.photo-mosaic::after { border-inline-end-width: 1px; }
+.photo-mosaic > .photo-group:first-child > .photo-lead > .photo-tile::after { border-block-start-width: 0; }
+
 .photo-row {
   grid-template-columns: var(--photo-columns);
 }
@@ -180,6 +201,24 @@
   padding-inline: 0.875rem;
 }
 
+.photo-lock-icon {
+  position: relative;
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+
+.photo-lock-icon svg {
+  position: absolute;
+  inset: 0;
+  transition: opacity 100ms ease-out, transform 100ms ease-out;
+}
+
+.photo-lock-icon svg + svg { opacity: 0; transform: translateY(2px); }
+.photo-curtain[data-opening] .photo-lock-icon svg:first-child { opacity: 0; transform: translateY(-2px); }
+.photo-curtain[data-opening] .photo-lock-icon svg + svg { opacity: 1; transform: none; }
+.photo-curtain[data-opening] .photo-unlock { pointer-events: none; }
+
 .photo-unlock-error {
   position: absolute;
   top: calc(100% + 0.5rem);
@@ -209,7 +248,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .photo-unlock-bar {
+  .photo-unlock-bar, .photo-lock-icon svg {
     transition: none;
   }
 }
