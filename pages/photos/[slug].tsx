@@ -130,6 +130,7 @@ function UnlockForm({ slug, onReveal }: { slug: string; onReveal: (moveFocus: bo
 export default function GalleryPage(props: Props) {
   const { query } = useRouter()
   const rounded = query.style === 'rounded'
+  const gap = query.gap === '8' ? 8 : query.gap === '4' ? 4 : 2
   const wide = props.state === 'locked' ? props.tiles.length > 0 : props.state === 'allowed' && props.photos.length > 0
   const gallery = useRef<HTMLDivElement>(null)
   const restoreFocus = useRef(false)
@@ -146,7 +147,7 @@ export default function GalleryPage(props: Props) {
     <PhotoPage title={title} gallery wide={wide}>
       {props.state === 'unavailable' ? <p>This gallery is unavailable right now.</p> : (
         <div ref={gallery} tabIndex={-1} role="region" aria-label="Photo gallery" key={props.slug}>
-          <PhotoGallery rounded={rounded} slug={props.slug} tiles={props.state === 'allowed' ? props.photos : props.tiles} locked={props.state === 'locked'}>
+          <PhotoGallery gap={gap} rounded={rounded} slug={props.slug} tiles={props.state === 'allowed' ? props.photos : props.tiles} locked={props.state === 'locked'}>
             {props.state === 'locked' && <UnlockForm slug={props.slug} onReveal={moveFocus => { restoreFocus.current = moveFocus }} />}
           </PhotoGallery>
         </div>

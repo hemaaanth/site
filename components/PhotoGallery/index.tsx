@@ -49,8 +49,8 @@ function shouldWarmDetail() {
     !window.matchMedia('(prefers-reduced-data: reduce)').matches
 }
 
-export default function PhotoGallery({ slug, tiles, locked, rounded, children }: {
-  slug: string; tiles: GalleryTile[]; locked: boolean; rounded?: boolean; children?: ReactNode
+export default function PhotoGallery({ slug, tiles, locked, rounded, gap = 2, children }: {
+  slug: string; tiles: GalleryTile[]; locked: boolean; rounded?: boolean; gap?: 2 | 4 | 8; children?: ReactNode
 }) {
   const [active, setActive] = useState<GalleryPhoto | null>(null)
   const [detail, setDetail] = useState<string | null>(null)
@@ -235,7 +235,7 @@ export default function PhotoGallery({ slug, tiles, locked, rounded, children }:
 
   return (
     <>
-      <div className="photo-stage">
+      <div className="photo-stage" style={{ '--photo-gap': `${gap}px` } as CSSProperties}>
         <div className="photo-mosaic" aria-hidden={locked || undefined}>
           {Array.from({ length: Math.ceil(tiles.length / 5) }, (_, groupIndex) => {
             const [lead, ...rest] = tiles.slice(groupIndex * 5, groupIndex * 5 + 5)
