@@ -1,7 +1,7 @@
 .photo-page-content { grid-template-columns: minmax(0, 1fr); }
 [data-gallery-title] { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-.photo-stage { position: relative; min-height: 12rem; }
+.photo-stage { --photo-gap: 8px; min-height: 12rem; }
 
 .photo-mosaic, .photo-group, .photo-row, .photo-pairings-portrait, .photo-single, .photo-lead {
   display: grid;
@@ -83,7 +83,8 @@
 .lock-indicator {
   position: relative;
   display: inline-block;
-  flex: none;
+  width: 12px;
+  height: 12px;
 }
 
 .lock-indicator svg {
@@ -95,7 +96,7 @@
 .lock-indicator svg + svg { opacity: 0; }
 .lock-indicator[data-unlocked] svg:first-child { opacity: 0; }
 .lock-indicator[data-unlocked] svg + svg { opacity: 1; }
-[data-opening] > .photo-unlock { pointer-events: none; }
+.photo-unlock-header[data-opening] > .photo-unlock { pointer-events: none; }
 
 .photo-header-actions {
   min-height: 2.5rem;

@@ -1,8 +1,8 @@
+import { Lock, LockOpen } from 'lucide-react'
 import type { GetServerSideProps } from 'next'
 import { useRouter } from 'next/router'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 
-import LockIndicator from '../../components/LockIndicator'
 import PhotoGallery from '../../components/PhotoGallery'
 import PhotoPage from '../../components/PhotoPage'
 import { galleryPhotos, galleryTiles, photoAccess, setPhotoHeaders, type GalleryPhoto, type GalleryTile } from '../../lib/photos'
@@ -23,7 +23,7 @@ type UnlockStatus = 'idle' | 'pending' | 'opening' | keyof typeof errors
 
 function UnlockForm({ slug, onReveal }: { slug: string; onReveal: (moveFocus: boolean) => void }) {
   const router = useRouter()
-  const curtain = useRef<HTMLDivElement>(null)
+  const control = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLInputElement>(null)
   const [status, setStatus] = useState<UnlockStatus>('idle')
   const opening = status === 'opening'
@@ -51,7 +51,7 @@ function UnlockForm({ slug, onReveal }: { slug: string; onReveal: (moveFocus: bo
       if (response.status === 204) {
         setStatus('opening')
         if (animate) {
-          fade = curtain.current?.animate(
+          fade = control.current?.animate(
             [{ opacity: 1, offset: 0 }, { opacity: 1, offset: 0.35 }, { opacity: 0, offset: 1 }],
             { duration: 360, fill: 'forwards', easing: 'ease-out' },
           )
@@ -77,7 +77,7 @@ function UnlockForm({ slug, onReveal }: { slug: string; onReveal: (moveFocus: bo
   }
 
   return (
-    <div ref={curtain} className="photo-unlock-header" data-opening={opening || undefined}>
+    <div ref={control} className="photo-unlock-header" data-opening={opening || undefined}>
       <form
         onSubmit={submit}
         method="post"
@@ -106,7 +106,10 @@ function UnlockForm({ slug, onReveal }: { slug: string; onReveal: (moveFocus: bo
           />
           <button type="submit" className="mx-btn mx-btn-accent photo-unlock-button" aria-disabled={pending}
             data-error={error ? true : undefined} data-wrong={status === 'wrong' || undefined}>
-            <LockIndicator state={opening ? 'unlocked' : 'locked'} size={12} />
+            <span className="lock-indicator" data-unlocked={opening || undefined} aria-hidden="true">
+              <Lock size={12} />
+              <LockOpen size={12} />
+            </span>
             <span className="photo-unlock-label">{status === 'limited' ? 'Wait' : error ? 'Retry' : 'Unlock'}</span>
           </button>
         </div>
@@ -119,9 +122,6 @@ function UnlockForm({ slug, onReveal }: { slug: string; onReveal: (moveFocus: bo
 }
 
 export default function GalleryPage(props: Props) {
-  const { query } = useRouter()
-  const rounded = query.style !== 'square'
-  const gap = query.gap === '2' ? 2 : query.gap === '4' ? 4 : 8
   const wide = props.state === 'locked' ? props.tiles.length > 0 : props.state === 'allowed' && props.photos.length > 0
   const gallery = useRef<HTMLDivElement>(null)
   const restoreFocus = useRef(false)
@@ -144,7 +144,7 @@ export default function GalleryPage(props: Props) {
       headerActions={hasPassword ? <div className="photo-header-actions">{unlockForm}</div> : undefined}>
       {props.state === 'unavailable' ? <p>This gallery is unavailable right now.</p> : (
         <div ref={gallery} tabIndex={-1} role="region" aria-label="Photo gallery" key={props.slug}>
-          <PhotoGallery gap={gap} rounded={rounded} slug={props.slug} tiles={props.state === 'allowed' ? props.photos : props.tiles} locked={props.state === 'locked'} />
+          <PhotoGallery slug={props.slug} tiles={props.state === 'allowed' ? props.photos : props.tiles} locked={props.state === 'locked'} />
         </div>
       )}
     </PhotoPage>

@@ -60,8 +60,8 @@ function shouldWarmDetail() {
     !window.matchMedia('(prefers-reduced-data: reduce)').matches
 }
 
-export default function PhotoGallery({ slug, tiles, locked, rounded, gap = 8 }: {
-  slug: string; tiles: GalleryTile[]; locked: boolean; rounded?: boolean; gap?: 2 | 4 | 8
+export default function PhotoGallery({ slug, tiles, locked }: {
+  slug: string; tiles: GalleryTile[]; locked: boolean
 }) {
   const [active, setActive] = useState<GalleryPhoto | null>(null)
   const [detail, setDetail] = useState<string | null>(null)
@@ -169,9 +169,7 @@ export default function PhotoGallery({ slug, tiles, locked, rounded, gap = 8 }: 
       <button
         key={item.tileKey}
         type="button"
-        className={rounded ? "photo-tile media-frame" : "photo-tile"}
-        data-tile={item.tileKey}
-        data-portrait={item.ratio < 1 || undefined}
+        className="photo-tile media-frame"
         style={{ '--photo-ratio': item.ratio, '--photo-veil': veil(item.teaser) } as CSSProperties}
         disabled={!photo}
         aria-label={photo ? `Open photo: ${photo.alt}` : undefined}
@@ -254,7 +252,7 @@ export default function PhotoGallery({ slug, tiles, locked, rounded, gap = 8 }: 
 
   return (
     <>
-      <div className="photo-stage" style={{ '--photo-gap': `${gap}px` } as CSSProperties}>
+      <div className="photo-stage">
         <div className="photo-mosaic" aria-hidden={locked || undefined}>
           {Array.from({ length: Math.ceil(tiles.length / 5) }, (_, groupIndex) => {
             const [lead, ...rest] = tiles.slice(groupIndex * 5, groupIndex * 5 + 5)
