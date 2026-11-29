@@ -53,6 +53,7 @@ test('photo routes protect HTML, page data, and all image variants', async () =>
   const mixedHtml = await mixed.text()
   assert.match(mixed.headers.get('content-type') ?? '', /text\/html/)
   assert.match(mixedHtml, /photo-pairings-portrait/)
+  assert.match(mixedHtml, /data-portrait="true"[^>]*--photo-ratio:0\.6666666666666666;/)
   assert.match(mixedHtml, /srcSet=.*?320w.*?1920w/i)
   assert.match(mixedHtml, /loading="lazy"/)
   assert.match(mixedHtml, /data:image\/webp;base64,/)
@@ -61,6 +62,8 @@ test('photo routes protect HTML, page data, and all image variants', async () =>
   const wideHtml = await (await get('/photos/long-horizons')).text()
   assert.equal((wideHtml.match(/class="photo-lead"/g) ?? []).length, 2)
   assert.doesNotMatch(wideHtml, /photo-pairings-portrait/)
+  assert.equal((wideHtml.match(/--photo-ratio:2\.857142857142857;/g) ?? []).length, 9)
+  assert.match(wideHtml, /--photo-columns:(?:minmax\(0, 2\.857142857142857fr\) ?){3};--photo-narrow-columns:(?:minmax\(0, 2\.857142857142857fr\) ?){2}/)
 
   const indexAsset = await get(image('mountain-light', 320))
   assert.equal(indexAsset.status, 200)

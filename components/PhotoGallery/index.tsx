@@ -1,12 +1,19 @@
 import Image from 'next/image'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 
 import type { GalleryPhoto } from '../../lib/photos'
 
-const wideSizes = '(min-width: 896px) 848px, calc(100vw - 48px)'
-const halfSizes = '(min-width: 896px) 420px, calc((100vw - 56px) / 2)'
-const thirdSizes = '(min-width: 896px) 292px, (min-width: 600px) 35vw, calc((100vw - 56px) / 2)'
-const doubleSizes = '(min-width: 896px) 588px, (min-width: 600px) 70vw, calc((100vw - 56px) / 2)'
+const aspect = ({ width, height }: GalleryPhoto) => width / height
+
+function columns(photos: GalleryPhoto[]) {
+  return photos.map(photo => `minmax(0, ${aspect(photo)}fr)`).join(' ')
+}
+
+function sizesFor(wide = 1, narrow = wide, portrait = 0) {
+  const size = (share: number) => `calc(${(share * 100).toFixed(3)}vw - ${(share * 48).toFixed(3)}px)`
+  const limit = (value: string, share: number) => portrait && share === 1 ? `min(${value}, ${28 * portrait}rem)` : value
+  return `(max-width: 599px) ${limit(size(narrow), narrow)}, (min-width: 896px) ${limit(`${Math.ceil(848 * wide)}px`, wide)}, ${limit(size(wide), wide)}`
+}
 
 function fileUrl(slug: string, photo: GalleryPhoto, variant: number | 'detail') {
   return `/api/photos/${slug}/${photo.key}/${variant}`
@@ -33,6 +40,7 @@ export default function PhotoGallery({ slug, photos }: { slug: string; photos: G
         key={photo.key}
         type="button"
         className="photo-tile"
+        data-portrait={aspect(photo) < 1 || undefined}
         aria-label={`Open photo: ${photo.alt}`}
         aria-haspopup="dialog"
         onClick={event => {
@@ -41,10 +49,10 @@ export default function PhotoGallery({ slug, photos }: { slug: string; photos: G
           setActive(photo)
           dialog.current?.showModal()
         }}
-        style={{ backgroundImage: `url(${photo.blur})` }}
+        style={{ '--photo-ratio': aspect(photo), backgroundImage: `url(${photo.blur})` } as CSSProperties}
       >
         <picture>
-          <source srcSet={photo.widths.map(width => `${fileUrl(slug, photo, width)} ${width}w`).join(', ')} sizes={sizes} />
+          <source srcSet={photo.widths.map(width => `${fileUrl(slug, photo, width)} ${width}w`).join(', ')} sizes={eager ? sizes : `auto, ${sizes}`} />
           <Image unoptimized src={source} alt={photo.alt} width={photo.width} height={photo.height}
             loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : undefined} />
         </picture>
@@ -52,20 +60,67 @@ export default function PhotoGallery({ slug, photos }: { slug: string; photos: G
     )
   }
 
+  function single(photo: GalleryPhoto, eager = false, lead = false) {
+    return (
+      <div className={lead ? 'photo-lead' : 'photo-single'}>
+        {tile(photo, sizesFor(1, 1, aspect(photo) < 1 ? aspect(photo) : 0), eager)}
+      </div>
+    )
+  }
+
+  function row(photos: GalleryPhoto[], width = 1) {
+    if (photos.length === 1) return single(photos[0])
+    const ratios = photos.map(aspect)
+    const total = ratios.reduce((sum, ratio) => sum + ratio, 0)
+    const stack = Math.max(...ratios) / Math.min(...ratios) > 2.5
+    const triple = photos.length === 3
+    const style = {
+      '--photo-columns': columns(photos),
+      '--photo-narrow-columns': stack ? 'minmax(0, 1fr)' : columns(triple ? photos.slice(0, 2) : photos),
+    } as CSSProperties
+    return (
+      <div className="photo-row" style={style}>
+        {photos.map((photo, index) => {
+          const narrow = stack || (triple && index === 2) ? 1 : ratios[index] / (triple ? ratios[0] + ratios[1] : total)
+          return tile(photo, sizesFor(width * ratios[index] / total, narrow, ratios[index] < 1 ? ratios[index] : 0))
+        })}
+      </div>
+    )
+  }
+
+  function pairings(photos: GalleryPhoto[]) {
+    if (!photos.length) return null
+    if (photos.length === 4 && aspect(photos[0]) < 1 && photos.slice(1).every(photo => aspect(photo) >= 1)) {
+      const [portrait, first, second, wide] = photos
+      const top = aspect(first) + aspect(second)
+      const side = 1 / (1 / top + 1 / aspect(wide))
+      const share = aspect(portrait) / (aspect(portrait) + side)
+      const gapAdjustment = share * (side * (1 - 1 / top) - 1)
+      return (
+        <div className="photo-pairings-portrait" style={{
+          '--photo-portrait-column': `calc(${share * 100}% + var(--photo-gap) * ${gapAdjustment})`,
+        } as CSSProperties}>
+          {tile(portrait, sizesFor(share, 1, aspect(portrait)))}
+          <div className="photo-group">
+            {row([first, second], 1 - share)}
+            {tile(wide, sizesFor(1 - share, 1))}
+          </div>
+        </div>
+      )
+    }
+    if (photos.length === 3 && photos.every(photo => aspect(photo) >= 1)) return row(photos)
+    return <>{row(photos.slice(0, 2))}{photos.length > 2 && row(photos.slice(2))}</>
+  }
+
   return (
     <>
       <div className="photo-mosaic">
         {Array.from({ length: Math.ceil(photos.length / 5) }, (_, groupIndex) => {
-          const [wide, ...tiles] = photos.slice(groupIndex * 5, groupIndex * 5 + 5)
-          const portrait = tiles.length === 4 && tiles[0].height > tiles[0].width
+          const [lead, ...tiles] = photos.slice(groupIndex * 5, groupIndex * 5 + 5)
           return (
-            <div key={wide.key} className="photo-group">
-              <div className="photo-lead">{tile(wide, wideSizes, groupIndex === 0)}</div>
-              {tiles.length > 0 && (
-                <div className={`photo-pairings${portrait ? ' photo-pairings-portrait' : ''}`}>
-                  {tiles.map((photo, index) => tile(photo, portrait ? (index === 3 ? doubleSizes : thirdSizes) : halfSizes))}
-                </div>
-              )}
+            <div key={lead.key} className="photo-group">
+              {single(lead, groupIndex === 0, true)}
+              {pairings(tiles)}
             </div>
           )
         })}
