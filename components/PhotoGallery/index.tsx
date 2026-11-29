@@ -36,6 +36,17 @@ function PhotoPreview({ slug, photo, sizes, eager }: { slug: string; photo: Gall
   )
 }
 
+function viewerVariant(photo: GalleryPhoto, preview: HTMLImageElement | null) {
+  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize)
+  const height = window.visualViewport?.height ?? window.innerHeight
+  const width = Math.min(window.innerWidth - 2 * rem, (height - 5.75 * rem) * photo.ratio)
+  const pixels = Math.min(photo.width, Math.ceil(width * window.devicePixelRatio))
+  const variant = photo.widths.find(size => size >= pixels) ?? 'detail'
+  const loadedWidth = Number(preview?.currentSrc.split('/').at(-1))
+  if (variant !== 'detail' && preview?.complete && preview.naturalWidth && loadedWidth >= variant) return null
+  return variant
+}
+
 type DetailRequest = { key: string; abort: AbortController; url?: string; result: Promise<string | null> }
 
 function release(request: DetailRequest | null) {
@@ -49,7 +60,7 @@ function shouldWarmDetail() {
     !window.matchMedia('(prefers-reduced-data: reduce)').matches
 }
 
-export default function PhotoGallery({ slug, tiles, locked, rounded, gap = 2, children }: {
+export default function PhotoGallery({ slug, tiles, locked, rounded, gap = 8, children }: {
   slug: string; tiles: GalleryTile[]; locked: boolean; rounded?: boolean; gap?: 2 | 4 | 8; children?: ReactNode
 }) {
   const [active, setActive] = useState<GalleryPhoto | null>(null)
@@ -78,13 +89,14 @@ export default function PhotoGallery({ slug, tiles, locked, rounded, gap = 2, ch
     }
   }, [locked])
 
-  function loadDetail(photo: GalleryPhoto) {
-    if (request.current?.key === photo.fileKey) return request.current
+  function loadDetail(photo: GalleryPhoto, variant: number | 'detail') {
+    const url = fileUrl(slug, photo, variant)
+    if (request.current?.key === url) return request.current
     release(request.current)
     const abort = new AbortController()
     const entry: DetailRequest = {
-      key: photo.fileKey, abort,
-      result: fetch(fileUrl(slug, photo, 'detail'), { mode: 'same-origin', redirect: 'error', signal: abort.signal })
+      key: url, abort,
+      result: fetch(url, { mode: 'same-origin', redirect: 'error', signal: abort.signal })
         .then(async response => {
           if (!response.ok) return null
           const blob = await response.blob()
@@ -100,16 +112,18 @@ export default function PhotoGallery({ slug, tiles, locked, rounded, gap = 2, ch
     return entry
   }
 
-  function warmDetail(photo: GalleryPhoto) {
+  function warmDetail(photo: GalleryPhoto, button: HTMLButtonElement, delay = 80) {
     if (!shouldWarmDetail() || dialog.current?.open) return
     clearTimeout(timer.current)
     timer.current = setTimeout(async () => {
-      const entry = loadDetail(photo)
+      const variant = viewerVariant(photo, button.querySelector('img'))
+      if (variant === null) return
+      const entry = loadDetail(photo, variant)
       if (!await entry.result && request.current === entry && !dialog.current?.open) {
         release(entry)
         request.current = null
       }
-    }, 180)
+    }, delay)
   }
 
   function cancelWarm() { clearTimeout(timer.current) }
@@ -134,7 +148,9 @@ export default function PhotoGallery({ slug, tiles, locked, rounded, gap = 2, ch
     dialog.current.autofocus = true
     dialog.current.showModal()
     dialog.current.focus({ preventScroll: true })
-    const entry = loadDetail(photo)
+    const variant = viewerVariant(photo, preview)
+    if (variant === null) return
+    const entry = loadDetail(photo, variant)
     void entry.result.then(url => {
       if (request.current !== entry) return
       if (!url) {
@@ -162,10 +178,13 @@ export default function PhotoGallery({ slug, tiles, locked, rounded, gap = 2, ch
         aria-haspopup={photo ? 'dialog' : undefined}
         onClick={photo ? event => openPhoto(photo, event.currentTarget) : undefined}
         onPointerEnter={photo ? event => {
-          if (event.pointerType === 'mouse' && window.matchMedia('(hover: hover) and (pointer: fine)').matches) warmDetail(photo)
+          if (event.pointerType === 'mouse' && window.matchMedia('(hover: hover) and (pointer: fine)').matches) warmDetail(photo, event.currentTarget)
+        } : undefined}
+        onPointerDown={photo ? event => {
+          if (event.pointerType === 'mouse' && event.button === 0) warmDetail(photo, event.currentTarget, 0)
         } : undefined}
         onPointerLeave={cancelWarm}
-        onFocus={photo ? event => { if (event.currentTarget.matches(':focus-visible')) warmDetail(photo) } : undefined}
+        onFocus={photo ? event => { if (event.currentTarget.matches(':focus-visible')) warmDetail(photo, event.currentTarget) } : undefined}
         onBlur={cancelWarm}
       >
         {photo && <PhotoPreview slug={slug} photo={photo} sizes={sizes} eager={eager} />}
@@ -274,7 +293,8 @@ export default function PhotoGallery({ slug, tiles, locked, rounded, gap = 2, ch
         <div className="photo-detail" hidden={locked || !active}
           style={{ '--photo-ratio': active?.ratio ?? 1, '--photo-veil': veil(active?.teaser) } as CSSProperties}>
           <canvas ref={canvas} role="img" aria-label={active?.alt} />
-          {detail && active && !locked && <Image unoptimized src={detail} alt="" width={active.width} height={active.height} />}
+          {detail && active && !locked && <Image unoptimized src={detail} alt="" width={active.width} height={active.height}
+            onLoad={event => { event.currentTarget.dataset.ready = 'true' }} />}
           {failed && <p role="status">The full-size photo could not load.</p>}
         </div>
       </dialog>

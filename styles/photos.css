@@ -280,6 +280,22 @@ html:has(.photo-viewer[open]) { overflow: hidden; }
   object-fit: contain;
 }
 
+/* The canvas stays visible as the decoded image blends in. */
+.photo-detail img { opacity: 0; }
+.photo-detail img[data-ready] {
+  opacity: 1;
+  animation: photo-detail-blend 200ms ease-out;
+}
+
+@keyframes photo-detail-blend {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo-detail img[data-ready] { animation: none; }
+}
+
 .photo-detail p { position: absolute; bottom: 0; padding: 0.5rem; background-color: #262626; }
 
 @media (prefers-color-scheme: dark) {

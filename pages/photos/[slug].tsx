@@ -129,8 +129,8 @@ function UnlockForm({ slug, onReveal }: { slug: string; onReveal: (moveFocus: bo
 
 export default function GalleryPage(props: Props) {
   const { query } = useRouter()
-  const rounded = query.style === 'rounded'
-  const gap = query.gap === '8' ? 8 : query.gap === '4' ? 4 : 2
+  const rounded = query.style !== 'square'
+  const gap = query.gap === '2' ? 2 : query.gap === '4' ? 4 : 8
   const wide = props.state === 'locked' ? props.tiles.length > 0 : props.state === 'allowed' && props.photos.length > 0
   const gallery = useRef<HTMLDivElement>(null)
   const restoreFocus = useRef(false)
