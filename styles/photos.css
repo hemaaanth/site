@@ -13,14 +13,19 @@
   gap: 0;
 }
 
-.photo-mosaic {
-  position: relative;
+article:has(.photo-mosaic:not(:empty)) {
   --photo-rule: color-mix(in srgb, var(--color-neutral-500) 10%, var(--color-gray-50));
 }
 
 @media (prefers-color-scheme: dark) {
-  .photo-mosaic { --photo-rule: var(--color-neutral-900); }
+  article:has(.photo-mosaic:not(:empty)) { --photo-rule: var(--color-neutral-900); }
 }
+
+article:has(.photo-mosaic:not(:empty)) :is(.photo-page-content, .site-footer-rule) {
+  border-top-color: var(--photo-rule);
+}
+
+.photo-mosaic { position: relative; }
 
 /* Each shared edge is drawn once, without changing tile dimensions. */
 .photo-tile::after,

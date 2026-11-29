@@ -4,7 +4,7 @@ export default function Footer({ photoLocation }: { photoLocation?: "page" | "lo
   return (
     <footer className="m:px-0 flex w-full justify-center pt-10 sm:pt-20">
       <div className="max-w-main flex-1">
-        <div className="flex h-full w-full items-end justify-between border-t border-solid border-neutral-500/10 pt-8 dark:border-neutral-900">
+        <div className="site-footer-rule flex h-full w-full items-end justify-between border-t border-solid border-neutral-500/10 pt-8 dark:border-neutral-900">
           <div className="flex-1">
             <ul className="flex flex-wrap gap-4 pb-6">
             <li>
