@@ -35,15 +35,13 @@
     transform 140ms ease-in;
 }
 
-/* Bezel drawn above the image: hairline edge plus a top highlight */
+/* Bezel drawn above the image */
 .hover-preview-frame::after {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  box-shadow:
-    inset 0 0 0 1px rgb(0 0 0 / 10%),
-    inset 0 1px 0 rgb(255 255 255 / 22%);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 10%);
   pointer-events: none;
 }
 
@@ -68,9 +66,7 @@
   }
 
   .hover-preview-frame::after {
-    box-shadow:
-      inset 0 0 0 1px rgb(255 255 255 / 6%),
-      inset 0 1px 0 rgb(255 255 255 / 16%);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 6%);
   }
 }
 
