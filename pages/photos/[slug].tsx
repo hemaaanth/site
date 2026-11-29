@@ -6,7 +6,7 @@ import PhotoGallery from '../../components/PhotoGallery'
 import PhotoPage from '../../components/PhotoPage'
 import { galleryPhotos, galleryTiles, photoAccess, setPhotoHeaders, type GalleryPhoto, type GalleryTile } from '../../lib/photos'
 
-type Props = { state: 'locked'; slug: string; tiles: GalleryTile[] } | { state: 'unavailable' } |
+type Props = { state: 'locked'; slug: string; title: string; tiles: GalleryTile[] } | { state: 'unavailable' } |
   { state: 'allowed'; slug: string; title: string; photos: GalleryPhoto[] }
 
 const errors = {
@@ -89,7 +89,7 @@ function UnlockForm({ slug, onReveal }: { slug: string; onReveal: (moveFocus: bo
             readOnly={pending}
             required
           />
-          <button type="submit" aria-disabled={pending}>
+          <button type="submit" className="mx-btn mx-btn-accent" aria-disabled={pending}>
             Unlock
           </button>
         </div>
@@ -104,7 +104,7 @@ function UnlockForm({ slug, onReveal }: { slug: string; onReveal: (moveFocus: bo
 export default function GalleryPage(props: Props) {
   const gallery = useRef<HTMLDivElement>(null)
   const restoreFocus = useRef(false)
-  const title = props.state === 'allowed' ? props.title : 'Photos'
+  const title = props.state === 'unavailable' ? 'Photos' : props.title
 
   useEffect(() => {
     if (props.state === 'allowed' && restoreFocus.current) {
@@ -135,7 +135,7 @@ export const getServerSideProps: GetServerSideProps<Props> = async ({ params, re
   if (access.state === 'locked' || access.state === 'allowed') {
     const tiles = galleryTiles(access.gallery, access.settings.secret)
     if (tiles) {
-      if (access.state === 'locked') return { props: { state: 'locked', slug, tiles } }
+      if (access.state === 'locked') return { props: { state: 'locked', slug, title: access.gallery.title, tiles } }
       const photos = galleryPhotos(access.gallery, tiles)
       if (photos) return { props: { state: 'allowed', slug, title: access.gallery.title, photos } }
     }

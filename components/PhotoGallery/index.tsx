@@ -7,13 +7,9 @@ function columns(tiles: GalleryTile[]) {
   return tiles.map(tile => `minmax(0, ${tile.ratio}fr)`).join(' ')
 }
 
-function sizesFor(wide = 1, narrow: 0.5 | 1 = 1, portrait = 0) {
-  const size = (share: number) => {
-    const width = `min(100vw - 3rem, 46rem) * ${share.toFixed(4)}`
-    return portrait && share === 1 ? `min(${width}, ${28 * portrait}rem)` : `calc(${width})`
-  }
-  const mobile = narrow === 0.5 ? 'calc((min(100vw - 3rem, 46rem) - 0.5rem) / 2)' : size(1)
-  return `(max-width: 599px) ${mobile}, ${size(wide)}`
+function sizesFor(wide = 1, narrow = 1) {
+  const size = (share: number) => `calc(min(100vw - 3rem, 46rem) * ${share.toFixed(4)})`
+  return `(max-width: 599px) ${size(narrow)}, ${size(wide)}`
 }
 
 function veil(teaser?: string) {
@@ -180,7 +176,7 @@ export default function PhotoGallery({ slug, tiles, locked, children }: {
   function single(item: GalleryTile, eager = false, lead = false) {
     return (
       <div key={item.tileKey} className={lead ? 'photo-lead' : 'photo-single'}>
-        {tile(item, sizesFor(1, 1, item.ratio < 1 ? item.ratio : 0), eager)}
+        {tile(item, sizesFor(1, 1), eager)}
       </div>
     )
   }
@@ -191,17 +187,18 @@ export default function PhotoGallery({ slug, tiles, locked, children }: {
     const total = ratios.reduce((sum, ratio) => sum + ratio, 0)
     const triple = items.length === 3
     if (!triple && Math.min(...ratios) / total < 0.29) return items.map(item => single(item))
+    const pair = items.slice(0, 2)
     const pairTotal = ratios[0] + ratios[1]
     const stack = Math.min(ratios[0], ratios[1]) / pairTotal < 0.35
     const style = {
       '--photo-columns': columns(items),
-      '--photo-narrow-columns': stack ? 'minmax(0, 1fr)' : 'repeat(2, minmax(0, 1fr))',
+      '--photo-narrow-columns': stack ? 'minmax(0, 1fr)' : columns(pair),
     } as CSSProperties
     return (
       <div className="photo-row" style={style}>
         {items.map((item, index) => {
-          const narrow = stack || (triple && index === 2) ? 1 : 0.5
-          return tile(item, sizesFor(width * ratios[index] / total, narrow, item.ratio < 1 ? item.ratio : 0))
+          const narrow = stack || (triple && index === 2) ? 1 : ratios[index] / pairTotal
+          return tile(item, sizesFor(width * ratios[index] / total, narrow))
         })}
       </div>
     )
@@ -216,12 +213,11 @@ export default function PhotoGallery({ slug, tiles, locked, children }: {
       const share = portrait.ratio / (portrait.ratio + side)
       const smallest = Math.min(share, (1 - share) * Math.min(first.ratio, second.ratio) / top)
       if (smallest >= 0.29) {
-        const gapAdjustment = share * (side * (1 - 1 / top) - 1)
         return (
           <div className="photo-pairings-portrait" style={{
-            '--photo-portrait-column': `calc(${share * 100}% + var(--photo-gap) * ${gapAdjustment})`,
+            '--photo-portrait-column': `${share * 100}%`,
           } as CSSProperties}>
-            {tile(portrait, sizesFor(share, 1, portrait.ratio))}
+            {tile(portrait, sizesFor(share, 1))}
             <div className="photo-group">
               {row([first, second], 1 - share)}
               {tile(wide, sizesFor(1 - share, 1))}

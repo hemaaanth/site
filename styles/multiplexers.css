@@ -140,8 +140,13 @@
   background: var(--highcharts-highlight-color-100);
   color: var(--hc-accent-ink);
 }
-.mx-btn-accent:hover { background: var(--highcharts-highlight-color-80); }
-.mx-btn-accent:disabled {
+.mx-btn-accent:hover {
+  background: var(--highcharts-highlight-color-80);
+  color: var(--hc-accent-ink);
+}
+.mx-btn-accent:disabled,
+.mx-btn-accent[aria-disabled="true"],
+.mx-btn-accent[aria-disabled="true"]:hover {
   background: var(--highcharts-highlight-color-60);
   color: var(--hc-accent-ink);
   cursor: wait;
@@ -880,13 +885,14 @@
 /* Buttons give a little when pressed. The Fine-tune toggle reads as a heading, so it stays still. */
 .mx-pill:active:not(:disabled),
 .mx-segment:active,
-.mx-btn:active:not(:disabled) {
+.mx-btn:active:not(:disabled):not([aria-disabled="true"]) {
   scale: 0.97;
 }
 /* A 20px button needs a deeper press to read as one. */
 .mx-icon-btn:active { scale: 0.9; }
 
 @media (prefers-reduced-motion: reduce) {
+  .mx-btn,
   .mx-pill,
   .mx-pill-glyph > span,
   .mx-segment,

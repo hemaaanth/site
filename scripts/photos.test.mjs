@@ -48,7 +48,9 @@ test('photo routes protect HTML, page data, and all image variants', async () =>
     buildId = JSON.parse(html.match(/<script id="__NEXT_DATA__" type="application\/json">(.*?)<\/script>/s)[1]).buildId
   }
   for (const path of ['/photos/unknown', '/photos/unpublished']) assert.equal((await get(path)).status, 404)
-  assert.equal((await get('/photos/unconfigured-ridge')).status, 503)
+  const unconfigured = await get('/photos/unconfigured-ridge')
+  assert.equal(unconfigured.status, 503)
+  assert.doesNotMatch(await unconfigured.text(), /Do not expose this title/)
   assert.equal((await get(image('unconfigured-ridge'))).status, 503)
 
   const mixed = await get('/photos/mountain-light', { headers: { Accept: 'text/markdown' } })
@@ -66,7 +68,7 @@ test('photo routes protect HTML, page data, and all image variants', async () =>
   assert.equal((wideHtml.match(/class="photo-lead"/g) ?? []).length, 2)
   assert.doesNotMatch(wideHtml, /photo-pairings-portrait/)
   assert.equal((wideHtml.match(/--photo-ratio:2\.857142857142857(?=;|")/g) ?? []).length, 9)
-  assert.match(wideHtml, /--photo-columns:(?:minmax\(0, 2\.857142857142857fr\) ?){3};--photo-narrow-columns:repeat\(2, minmax\(0, 1fr\)\)/)
+  assert.match(wideHtml, /--photo-columns:(?:minmax\(0, 2\.857142857142857fr\) ?){3};--photo-narrow-columns:(?:minmax\(0, 2\.857142857142857fr\) ?){2}/)
 
   const indexAsset = await get(image('mountain-light', 320))
   assert.equal(indexAsset.status, 200)
@@ -79,19 +81,27 @@ test('photo routes protect HTML, page data, and all image variants', async () =>
   const locked = await get('/photos/locked-ridge')
   privateHeaders(locked)
   const lockedHtml = await locked.text()
+  assert.match(lockedHtml, /<title[^>]*>Private ridge names<\/title>/)
+  assert.match(lockedHtml, /<h1[^>]*>Private ridge names<\/h1>/)
   assert.match(lockedHtml, /Gallery password/)
   assert.match(lockedHtml, /data:image\/svg\+xml/)
-  assert.doesNotMatch(lockedHtml, /Private ridge names|Confidential fixture photo|data:image\/webp|\/detail|srcSet=|photo-pairings-portrait/)
-  const mobilePairColumns = /--photo-narrow-columns:repeat\(2, minmax\(0, 1fr\)\)/g
+  assert.doesNotMatch(lockedHtml, /Confidential fixture photo|data:image\/webp|\/detail|srcSet=|photo-pairings-portrait/)
+  const mobilePairColumns = /--photo-narrow-columns:minmax\(0, [0-9.]+fr\) minmax\(0, [0-9.]+fr\)/g
   assert.equal((lockedHtml.match(mobilePairColumns) ?? []).length, 3)
+  const birthdayLockedHtml = await (await get('/photos/birthday-ridge')).text()
+  assert.match(birthdayLockedHtml, /<title[^>]*>Birthday ridge<\/title>/)
+  assert.match(birthdayLockedHtml, /<h1[^>]*>Birthday ridge<\/h1>/)
+  assert.equal((birthdayLockedHtml.match(mobilePairColumns) ?? []).length, 1)
+  assert.doesNotMatch(birthdayLockedHtml, /Confidential fixture photo|data:image\/webp|\/detail|srcSet=/)
   const dataPath = `/_next/data/${buildId}/photos/locked-ridge.json`
   const lockedData = await get(dataPath)
   assert.equal(lockedData.status, 200)
   privateHeaders(lockedData)
   const lockedProps = (await lockedData.json()).pageProps
   assert.deepEqual(JSON.parse(lockedHtml.match(/<script id="__NEXT_DATA__" type="application\/json">(.*?)<\/script>/s)[1]).props.pageProps, lockedProps)
-  assert.deepEqual(Object.keys(lockedProps).sort(), ['slug', 'state', 'tiles'])
+  assert.deepEqual(Object.keys(lockedProps).sort(), ['slug', 'state', 'tiles', 'title'])
   assert.equal(lockedProps.state, 'locked')
+  assert.equal(lockedProps.title, 'Private ridge names')
   assert.equal(lockedProps.tiles.length, 8)
   for (const [index, { _key, asset, widths, width, height, teaser }] of galleries['locked-ridge'].photos.entries()) {
     const tile = lockedProps.tiles[index]
@@ -128,9 +138,10 @@ test('photo routes protect HTML, page data, and all image variants', async () =>
   assert.equal((await get(image('locked-ridge'), { headers: { Cookie: `${cookie}x` } })).status, 404)
   const granted = { headers: { Cookie: cookie } }
   const grantedHtml = await (await get('/photos/locked-ridge', granted)).text()
-  assert.match(grantedHtml, /Private ridge names/)
+  assert.match(grantedHtml, /<title[^>]*>Private ridge names<\/title>/)
+  assert.match(grantedHtml, /<h1[^>]*>Private ridge names<\/h1>/)
   assert.equal((grantedHtml.match(mobilePairColumns) ?? []).length, 3)
-  assert.equal((grantedHtml.match(/sizes="auto, \(max-width: 599px\) calc\(\(min\(100vw - 3rem, 46rem\) - 0\.5rem\) \/ 2\)/g) ?? []).length, 6)
+  assert.equal((grantedHtml.match(/sizes="auto, \(max-width: 599px\) calc\(min\(100vw - 3rem, 46rem\) \* 0\.[0-9]{4}\)/g) ?? []).length, 6)
   const grantedData = await get(dataPath, granted)
   privateHeaders(grantedData)
   const grantedProps = (await grantedData.json()).pageProps

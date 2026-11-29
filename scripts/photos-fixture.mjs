@@ -49,21 +49,25 @@ async function prepare(directory) {
   await mkdir(directory, { mode: 0o700 })
   const documents = {}
   const karaokeRatios = [2.403, 0.986, 1.295, 1.405, 1.459, 1.467, 1.339, 1.547]
+  const birthdayRatios = [1.401, 1.498, 1.117, 1.215]
   for (const [slug, title, access] of [
     ['mountain-light', 'Mountain light', 'public'], ['long-horizons', 'Long horizons', 'public'],
-    ['locked-ridge', 'Private ridge names', 'locked'], ['other-ridge', 'Other private ridge', 'locked'],
+    ['locked-ridge', 'Private ridge names', 'locked'], ['birthday-ridge', 'Birthday ridge', 'locked'],
+    ['other-ridge', 'Other private ridge', 'locked'],
     ['empty-ridge', 'Empty private ridge', 'locked'],
     ['unconfigured-ridge', 'Do not expose this title', 'locked'], ['unpublished', 'An unpublished ridge', 'public'],
   ]) {
     const id = `${slug === 'unpublished' ? 'drafts.' : ''}gallery.${slug}`
     const gallery = { _id: id, _rev: 'fixture-rev-1', title, access, photos: [] }
     const count = slug === 'mountain-light' ? 6 : slug === 'long-horizons' ? 9 :
-      slug === 'locked-ridge' ? karaokeRatios.length : slug === 'empty-ridge' ? 0 : 1
+      slug === 'locked-ridge' ? karaokeRatios.length :
+      slug === 'birthday-ridge' ? birthdayRatios.length : slug === 'empty-ridge' ? 0 : 1
     for (let index = 0; index < count; index++) {
       const portrait = slug === 'mountain-light' && index === 1
       const width = portrait ? 1200 : 2400
       const height = portrait ? 1800 : slug === 'long-horizons' ? 840 :
-        slug === 'locked-ridge' ? Math.round(width / karaokeRatios[index]) : 1100
+        slug === 'locked-ridge' ? Math.round(width / karaokeRatios[index]) :
+        slug === 'birthday-ridge' ? Math.round(width / birthdayRatios[index]) : 1100
       const asset = sha(`${id}/${index}`)
       const key = sha(`${id}/key/${index}`).slice(0, 32)
       const widths = [320, 640, 960, Math.min(1280, width), ...width > 1920 ? [1920] : []]
@@ -86,7 +90,7 @@ async function prepare(directory) {
     documents[slug] = gallery
   }
   await mkdir(join(directory, 'attempts'))
-  const passwords = Object.fromEntries(['locked-ridge', 'other-ridge', 'mountain-light', 'empty-ridge'].map(slug => {
+  const passwords = Object.fromEntries(['locked-ridge', 'birthday-ridge', 'other-ridge', 'mountain-light', 'empty-ridge'].map(slug => {
     const salt = randomBytes(16)
     const password = slug === 'mountain-light' ? ` ${fixturePassword} ` : fixturePassword
     return [slug, `${salt.toString('hex')}.${scryptSync(password, salt, 32).toString('hex')}`]
