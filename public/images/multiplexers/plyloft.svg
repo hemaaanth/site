@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="22 24 78 78" fill="currentColor" aria-hidden="true">
+  <defs>
+    <clipPath id="plyloft-top"><path d="M30 24h60v36.2H30z"/></clipPath>
+    <clipPath id="plyloft-bottom"><path d="M30 66.2h60V102H30z"/></clipPath>
+  </defs>
+  <g clip-path="url(#plyloft-top)" transform="translate(-2 0)">
+    <rect x="39" y="31.2" width="15" height="64" rx="3"/>
+    <circle cx="60" cy="50.2" r="18" fill="none" stroke="currentColor" stroke-width="15"/>
+  </g>
+  <g clip-path="url(#plyloft-bottom)" transform="translate(2 0)">
+    <rect x="39" y="31.2" width="15" height="64" rx="3"/>
+    <circle cx="60" cy="50.2" r="18" fill="none" stroke="currentColor" stroke-width="15"/>
+  </g>
+</svg>
