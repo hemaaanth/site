@@ -66,7 +66,7 @@ test('photo routes protect HTML, page data, and all image variants', async () =>
   assert.equal((wideHtml.match(/class="photo-lead"/g) ?? []).length, 2)
   assert.doesNotMatch(wideHtml, /photo-pairings-portrait/)
   assert.equal((wideHtml.match(/--photo-ratio:2\.857142857142857(?=;|")/g) ?? []).length, 9)
-  assert.match(wideHtml, /--photo-columns:(?:minmax\(0, 2\.857142857142857fr\) ?){3};--photo-narrow-columns:(?:minmax\(0, 2\.857142857142857fr\) ?){2}/)
+  assert.match(wideHtml, /--photo-columns:(?:minmax\(0, 2\.857142857142857fr\) ?){3};--photo-narrow-columns:repeat\(2, minmax\(0, 1fr\)\)/)
 
   const indexAsset = await get(image('mountain-light', 320))
   assert.equal(indexAsset.status, 200)
@@ -82,6 +82,8 @@ test('photo routes protect HTML, page data, and all image variants', async () =>
   assert.match(lockedHtml, /Gallery password/)
   assert.match(lockedHtml, /data:image\/svg\+xml/)
   assert.doesNotMatch(lockedHtml, /Private ridge names|Confidential fixture photo|data:image\/webp|\/detail|srcSet=|photo-pairings-portrait/)
+  const mobilePairColumns = /--photo-narrow-columns:repeat\(2, minmax\(0, 1fr\)\)/g
+  assert.equal((lockedHtml.match(mobilePairColumns) ?? []).length, 3)
   const dataPath = `/_next/data/${buildId}/photos/locked-ridge.json`
   const lockedData = await get(dataPath)
   assert.equal(lockedData.status, 200)
@@ -125,7 +127,10 @@ test('photo routes protect HTML, page data, and all image variants', async () =>
   const cookie = setCookie.split(';')[0]
   assert.equal((await get(image('locked-ridge'), { headers: { Cookie: `${cookie}x` } })).status, 404)
   const granted = { headers: { Cookie: cookie } }
-  assert.match(await (await get('/photos/locked-ridge', granted)).text(), /Private ridge names/)
+  const grantedHtml = await (await get('/photos/locked-ridge', granted)).text()
+  assert.match(grantedHtml, /Private ridge names/)
+  assert.equal((grantedHtml.match(mobilePairColumns) ?? []).length, 3)
+  assert.equal((grantedHtml.match(/sizes="auto, \(max-width: 599px\) calc\(\(min\(100vw - 3rem, 46rem\) - 0\.5rem\) \/ 2\)/g) ?? []).length, 6)
   const grantedData = await get(dataPath, granted)
   privateHeaders(grantedData)
   const grantedProps = (await grantedData.json()).pageProps

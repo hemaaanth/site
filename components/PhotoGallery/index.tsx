@@ -7,12 +7,13 @@ function columns(tiles: GalleryTile[]) {
   return tiles.map(tile => `minmax(0, ${tile.ratio}fr)`).join(' ')
 }
 
-function sizesFor(wide = 1, narrow = wide, portrait = 0) {
+function sizesFor(wide = 1, narrow: 0.5 | 1 = 1, portrait = 0) {
   const size = (share: number) => {
     const width = `min(100vw - 3rem, 46rem) * ${share.toFixed(4)}`
     return portrait && share === 1 ? `min(${width}, ${28 * portrait}rem)` : `calc(${width})`
   }
-  return `(max-width: 599px) ${size(narrow)}, ${size(wide)}`
+  const mobile = narrow === 0.5 ? 'calc((min(100vw - 3rem, 46rem) - 0.5rem) / 2)' : size(1)
+  return `(max-width: 599px) ${mobile}, ${size(wide)}`
 }
 
 function veil(teaser?: string) {
@@ -190,16 +191,16 @@ export default function PhotoGallery({ slug, tiles, locked, children }: {
     const total = ratios.reduce((sum, ratio) => sum + ratio, 0)
     const triple = items.length === 3
     if (!triple && Math.min(...ratios) / total < 0.29) return items.map(item => single(item))
-    const pairTotal = triple ? ratios[0] + ratios[1] : total
+    const pairTotal = ratios[0] + ratios[1]
     const stack = Math.min(ratios[0], ratios[1]) / pairTotal < 0.35
     const style = {
       '--photo-columns': columns(items),
-      '--photo-narrow-columns': stack ? 'minmax(0, 1fr)' : columns(triple ? items.slice(0, 2) : items),
+      '--photo-narrow-columns': stack ? 'minmax(0, 1fr)' : 'repeat(2, minmax(0, 1fr))',
     } as CSSProperties
     return (
       <div className="photo-row" style={style}>
         {items.map((item, index) => {
-          const narrow = stack || (triple && index === 2) ? 1 : ratios[index] / pairTotal
+          const narrow = stack || (triple && index === 2) ? 1 : 0.5
           return tile(item, sizesFor(width * ratios[index] / total, narrow, item.ratio < 1 ? item.ratio : 0))
         })}
       </div>
