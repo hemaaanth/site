@@ -44,7 +44,7 @@ Create a folder outside the checkout with the image files and `gallery.json`. Ke
 
 Run `npm run photos:import -- /absolute/path/to/gallery-folder` with the importer variables. The importer strips image metadata, writes WebP width variants without upscaling, and keeps an uncropped detail up to 4096 px on its longer edge. It caps each response at 4 MB. Originals stay in your folder. If an import fails, already uploaded objects stay private and can be reused on a rerun.
 
-A locked page shows only a coarse 4×4 grid of quantized colors for each photo, with the tile's aspect ratio and an opaque layout key. Titles, alt text, and all photo variants stay behind the password. Older records show neutral tiles until you rerun the import with the original files and publish the updated draft in Studio. Deploy the updated site before publishing new imports.
+A locked page shows the album title and a coarse 4×4 grid of quantized colors for each photo, with the tile's aspect ratio and an opaque layout key. Photo alt text and image variants require the password. Older records show neutral tiles until you rerun the import with the original files and publish the updated draft in Studio. Deploy the updated site before publishing new imports.
 
 The importer writes only a draft under `drafts.gallery.<id>`. Reimporting the same files keeps Studio edits. New filenames append photos. Updated files replace their corresponding image bytes in the draft without changing the order or alt text. Remove any deleted entries from the import manifest before rerunning. Keep referenced R2 objects when removing or replacing photos; clean up unreferenced objects separately after checking both published documents and drafts.
 
