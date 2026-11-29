@@ -107,6 +107,18 @@
 .photo-unlock .photo-unlock-compact-bar { width: 100%; min-width: 0; }
 .photo-unlock-compact-bar input { width: 0; }
 
+.photo-unlock-compact-bar input::selection {
+  background: #205a3c;
+  color: white;
+}
+
+@media (prefers-color-scheme: dark) {
+  .photo-unlock-compact-bar input::selection {
+    background: #a4dfb4;
+    color: #102118;
+  }
+}
+
 .photo-unlock-compact-bar .photo-unlock-button {
   inline-size: 5.375rem;
   flex: none;
