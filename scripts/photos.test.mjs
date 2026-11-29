@@ -94,6 +94,10 @@ test('photo routes protect HTML, page data, and all image variants', async () =>
   assert.match(lockedHtml, /<title[^>]*>Private ridge names<\/title>/)
   assert.match(lockedHtml, /<h1[^>]*>Private ridge names<\/h1>/)
   assert.match(lockedHtml, /Gallery password/)
+  assert.match(lockedHtml, /<header[^>]*>[\s\S]*class="mx-search photo-unlock-compact-bar"[\s\S]*<\/header>/)
+  assert.doesNotMatch(lockedHtml, /photo-curtain|photo-unlock-error/)
+  assert.match(lockedHtml, /href="\/photos" aria-current="location"/)
+  assert.match(await (await get('/about')).text(), /href="\/about" aria-current="page"/)
   assert.match(lockedHtml, /data:image\/svg\+xml/)
   assert.doesNotMatch(lockedHtml, /Confidential fixture photo|data:image\/webp|\/detail|srcSet=|photo-pairings-portrait/)
   const mobilePairColumns = /--photo-narrow-columns:minmax\(0, [0-9.]+fr\) minmax\(0, [0-9.]+fr\)/g

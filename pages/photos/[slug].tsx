@@ -21,10 +21,9 @@ const errors = {
 
 type UnlockStatus = 'idle' | 'pending' | 'opening' | keyof typeof errors
 
-function UnlockForm({ slug, compact, onReveal }: { slug: string; compact: boolean; onReveal: (moveFocus: boolean) => void }) {
+function UnlockForm({ slug, onReveal }: { slug: string; onReveal: (moveFocus: boolean) => void }) {
   const router = useRouter()
   const curtain = useRef<HTMLDivElement>(null)
-  const bar = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLInputElement>(null)
   const [status, setStatus] = useState<UnlockStatus>('idle')
   const opening = status === 'opening'
@@ -66,12 +65,6 @@ function UnlockForm({ slug, compact, onReveal }: { slug: string; compact: boolea
       if (response.status === 401) {
         setStatus('wrong')
         input.current?.focus()
-        if (animate) {
-          bar.current?.animate(
-            [0, -5, 4, -2, 0].map(x => ({ transform: `translateX(${x}px)` })),
-            { duration: 230, easing: 'ease-out' },
-          )
-        }
         return
       }
       setStatus(response.status === 429 ? 'limited' : response.status === 400 ? 'input' :
@@ -84,7 +77,7 @@ function UnlockForm({ slug, compact, onReveal }: { slug: string; compact: boolea
   }
 
   return (
-    <div ref={curtain} className={compact ? "photo-unlock-header" : "photo-curtain"} data-opening={opening || undefined}>
+    <div ref={curtain} className="photo-unlock-header" data-opening={opening || undefined}>
       <form
         onSubmit={submit}
         method="post"
@@ -96,7 +89,7 @@ function UnlockForm({ slug, compact, onReveal }: { slug: string; compact: boolea
         <label id="gallery-password-label" htmlFor="gallery-password" className="sr-only">
           Gallery password
         </label>
-        <div ref={bar} className={compact ? "mx-search photo-unlock-compact-bar" : "photo-unlock-bar"} data-error={error ? 'true' : undefined}>
+        <div className="mx-search photo-unlock-compact-bar">
           <input
             ref={input}
             id="gallery-password"
@@ -111,12 +104,13 @@ function UnlockForm({ slug, compact, onReveal }: { slug: string; compact: boolea
             readOnly={pending}
             required
           />
-          <button type="submit" className="mx-btn mx-btn-accent" aria-disabled={pending}>
-            <LockIndicator state={opening ? 'unlocked' : 'locked'} size={compact ? 12 : 15} />
-            Unlock
+          <button type="submit" className="mx-btn mx-btn-accent photo-unlock-button" aria-disabled={pending}
+            data-error={error ? true : undefined} data-wrong={status === 'wrong' || undefined}>
+            <LockIndicator state={opening ? 'unlocked' : 'locked'} size={12} />
+            {status === 'limited' ? 'Wait' : error ? 'Retry' : 'Unlock'}
           </button>
         </div>
-        <p id="gallery-password-status" role="status" aria-live="polite" className="photo-unlock-error">
+        <p id="gallery-password-status" role="status" aria-live="polite" className="sr-only">
           {error}
         </p>
       </form>
@@ -126,7 +120,6 @@ function UnlockForm({ slug, compact, onReveal }: { slug: string; compact: boolea
 
 export default function GalleryPage(props: Props) {
   const { query } = useRouter()
-  const compact = query.unlock === 'header'
   const rounded = query.style !== 'square'
   const gap = query.gap === '2' ? 2 : query.gap === '4' ? 4 : 8
   const wide = props.state === 'locked' ? props.tiles.length > 0 : props.state === 'allowed' && props.photos.length > 0
@@ -141,19 +134,17 @@ export default function GalleryPage(props: Props) {
     }
   }, [props.state])
 
-  const lock = props.state === 'locked' ? 'locked' : props.state === 'allowed' && props.requiresPassword ? 'unlocked' : undefined
+  const hasPassword = props.state === 'locked' || (props.state === 'allowed' && props.requiresPassword)
   const unlockForm = props.state === 'locked' && (
-    <UnlockForm slug={props.slug} compact={compact} onReveal={moveFocus => { restoreFocus.current = moveFocus }} />
+    <UnlockForm slug={props.slug} onReveal={moveFocus => { restoreFocus.current = moveFocus }} />
   )
 
   return (
-    <PhotoPage title={title} gallery wide={wide} lock={lock}
-      headerActions={compact && lock ? <div className="photo-header-actions">{unlockForm}</div> : undefined}>
+    <PhotoPage title={title} gallery wide={wide}
+      headerActions={hasPassword ? <div className="photo-header-actions">{unlockForm}</div> : undefined}>
       {props.state === 'unavailable' ? <p>This gallery is unavailable right now.</p> : (
         <div ref={gallery} tabIndex={-1} role="region" aria-label="Photo gallery" key={props.slug}>
-          <PhotoGallery gap={gap} rounded={rounded} slug={props.slug} tiles={props.state === 'allowed' ? props.photos : props.tiles} locked={props.state === 'locked'}>
-            {!compact && unlockForm}
-          </PhotoGallery>
+          <PhotoGallery gap={gap} rounded={rounded} slug={props.slug} tiles={props.state === 'allowed' ? props.photos : props.tiles} locked={props.state === 'locked'} />
         </div>
       )}
     </PhotoPage>

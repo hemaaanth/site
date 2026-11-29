@@ -1,5 +1,5 @@
 import Image from 'next/image'
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 
 import type { GalleryPhoto, GalleryTile } from '../../lib/photos'
 
@@ -60,8 +60,8 @@ function shouldWarmDetail() {
     !window.matchMedia('(prefers-reduced-data: reduce)').matches
 }
 
-export default function PhotoGallery({ slug, tiles, locked, rounded, gap = 8, children }: {
-  slug: string; tiles: GalleryTile[]; locked: boolean; rounded?: boolean; gap?: 2 | 4 | 8; children?: ReactNode
+export default function PhotoGallery({ slug, tiles, locked, rounded, gap = 8 }: {
+  slug: string; tiles: GalleryTile[]; locked: boolean; rounded?: boolean; gap?: 2 | 4 | 8
 }) {
   const [active, setActive] = useState<GalleryPhoto | null>(null)
   const [detail, setDetail] = useState<string | null>(null)
@@ -266,7 +266,6 @@ export default function PhotoGallery({ slug, tiles, locked, rounded, gap = 8, ch
             )
           })}
         </div>
-        {children}
         {!locked && !tiles.length && <p>This gallery has no photos yet.</p>}
       </div>
       <dialog

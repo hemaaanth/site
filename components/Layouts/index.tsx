@@ -1,18 +1,13 @@
 import type { ReactNode } from "react";
 
 import Footer from "../Footer";
-import type { LockState } from "../LockIndicator";
 
 export function Main({
   children,
-  photoLocation,
-  photoLock,
   footerRule = true,
   footerSpacing = "default",
 }: {
   children: ReactNode;
-  photoLocation?: "page" | "location";
-  photoLock?: LockState;
   footerRule?: boolean;
   footerSpacing?: "default" | "flush";
 }) {
@@ -21,7 +16,7 @@ export function Main({
       <main className="m:px-0 flex justify-center px-6 pt-8 sm:pt-32">
         <article className="w-full max-w-main grow">
           {children}
-          <Footer photoLocation={photoLocation} photoLock={photoLock} rule={footerRule} spacing={footerSpacing} />
+          <Footer rule={footerRule} spacing={footerSpacing} />
         </article>
       </main>
     </>
