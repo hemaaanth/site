@@ -89,12 +89,12 @@
 .lock-indicator svg {
   position: absolute;
   inset: 0;
-  transition: opacity 100ms ease-out, transform 100ms ease-out;
+  transition: opacity 100ms ease-out;
 }
 
-.lock-indicator svg + svg { opacity: 0; transform: translateY(2px); }
-.lock-indicator[data-unlocked] svg:first-child { opacity: 0; transform: translateY(-2px); }
-.lock-indicator[data-unlocked] svg + svg { opacity: 1; transform: none; }
+.lock-indicator svg + svg { opacity: 0; }
+.lock-indicator[data-unlocked] svg:first-child { opacity: 0; }
+.lock-indicator[data-unlocked] svg + svg { opacity: 1; }
 [data-opening] > .photo-unlock { pointer-events: none; }
 
 .photo-header-actions {
@@ -120,9 +120,11 @@
 }
 
 .photo-unlock-compact-bar .photo-unlock-button {
+  display: inline-grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  justify-items: start;
   inline-size: 5.375rem;
   flex: none;
-  justify-content: center;
 }
 
 .photo-unlock-button[data-error] {
@@ -140,10 +142,10 @@
 }
 
 @keyframes photo-lock-shake {
-  0%, 100% { transform: translateX(0); }
-  25% { transform: translateX(-3px); }
-  50% { transform: translateX(3px); }
-  75% { transform: translateX(-1px); }
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-12deg); }
+  50% { transform: rotate(12deg); }
+  75% { transform: rotate(-5deg); }
 }
 
 @media (min-width: 640px) {
