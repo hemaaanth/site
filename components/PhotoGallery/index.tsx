@@ -7,7 +7,7 @@ function columns(tiles: GalleryTile[]) {
   return tiles.map(tile => `minmax(0, ${tile.ratio}fr)`).join(' ')
 }
 
-function sizesFor(wide = 1, narrow = 1) {
+function sizesFor(wide: number, narrow: number) {
   const size = (share: number) => `calc(min(100vw - 3rem, 46rem) * ${share.toFixed(4)})`
   return `(max-width: 599px) ${size(narrow)}, (min-width: 1024px) calc(min(100vw - 4rem, 62rem) * ${wide.toFixed(4)}), ${size(wide)}`
 }
@@ -252,20 +252,18 @@ export default function PhotoGallery({ slug, tiles, locked }: {
 
   return (
     <>
-      <div className="photo-stage">
-        <div className="photo-mosaic" aria-hidden={locked || undefined}>
-          {Array.from({ length: Math.ceil(tiles.length / 5) }, (_, groupIndex) => {
-            const [lead, ...rest] = tiles.slice(groupIndex * 5, groupIndex * 5 + 5)
-            return (
-              <div key={lead.tileKey} className="photo-group">
-                {single(lead, groupIndex === 0, true)}
-                {pairings(rest)}
-              </div>
-            )
-          })}
-        </div>
-        {!locked && !tiles.length && <p>This gallery has no photos yet.</p>}
+      <div className="photo-mosaic" aria-hidden={locked || undefined}>
+        {Array.from({ length: Math.ceil(tiles.length / 5) }, (_, groupIndex) => {
+          const [lead, ...rest] = tiles.slice(groupIndex * 5, groupIndex * 5 + 5)
+          return (
+            <div key={lead.tileKey} className="photo-group">
+              {single(lead, groupIndex === 0, true)}
+              {pairings(rest)}
+            </div>
+          )
+        })}
       </div>
+      {!locked && !tiles.length && <p>This gallery has no photos yet.</p>}
       <dialog
         ref={dialog}
         tabIndex={-1}
