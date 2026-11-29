@@ -1,7 +1,7 @@
 .photo-page-content { grid-template-columns: minmax(0, 1fr); }
 [data-gallery-title] { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-.photo-mosaic { --photo-gap: 4px; }
+.photo-mosaic { --photo-gap: 6px; }
 
 .photo-mosaic, .photo-group, .photo-row, .photo-pairings-portrait, .photo-single, .photo-lead {
   display: grid;
