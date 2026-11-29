@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-export default function Footer() {
+export default function Footer({ photoLocation }: { photoLocation?: "page" | "location" }) {
   return (
     <footer className="m:px-0 flex w-full justify-center pt-10 sm:pt-20">
       <div className="max-w-main flex-1">
@@ -37,6 +37,13 @@ export default function Footer() {
                 Colophon
               </Link>
               </li>
+              {photoLocation && (
+                <li>
+                  <Link href="/photos" className="link-fade font-medium" aria-current={photoLocation}>
+                    Photos
+                  </Link>
+                </li>
+              )}
             </ul>
           </div>
         </div>

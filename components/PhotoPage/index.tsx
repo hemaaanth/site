@@ -10,7 +10,7 @@ export default function PhotoPage({ title = 'Photos', gallery, children }: { tit
         <title>{title}</title>
         <meta name="robots" content="noindex, nofollow, noarchive" />
       </Head>
-      <Main>
+      <Main photoLocation={gallery ? "location" : "page"}>
         <div className="ph-no-capture">
           <header>
             <h1 className="mb-4 text-xl text-neutral-800 [font-variation-settings:'opsz'_32,_'wght'_500] dark:text-white sm:mb-0 sm:pb-6" data-gallery-title={gallery || undefined}>
