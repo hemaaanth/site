@@ -77,12 +77,15 @@ async function prepare(directory) {
     documents[slug] = gallery
   }
   await mkdir(join(directory, 'attempts'))
-  const salt = randomBytes(16)
-  const digest = `${salt.toString('hex')}.${scryptSync(fixturePassword, salt, 32).toString('hex')}`
+  const passwords = Object.fromEntries(['locked-ridge', 'other-ridge', 'mountain-light'].map(slug => {
+    const salt = randomBytes(16)
+    const password = slug === 'mountain-light' ? ` ${fixturePassword} ` : fixturePassword
+    return [slug, `${salt.toString('hex')}.${scryptSync(password, salt, 32).toString('hex')}`]
+  }))
   await writeFile(join(directory, 'galleries.json'), JSON.stringify(documents))
   await writeFile(join(directory, 'local-auth.json'), JSON.stringify({
     session: randomBytes(32).toString('base64url'),
-    passwords: Object.fromEntries(['locked-ridge', 'other-ridge', 'mountain-light'].map(slug => [slug, digest])),
+    passwords,
   }), { mode: 0o600 })
   console.log('Disposable photo fixtures prepared.')
 }

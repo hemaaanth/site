@@ -193,9 +193,13 @@ export async function unlockGallery(
     if (reservation.status === 412) continue
     if (!reservation.ok) return { status: 503 } as const
 
-    const [salt, expected] = digest.split('.')
-    const actual = (await hashPassword(password, Buffer.from(salt, 'hex'), 32) as Buffer).toString('hex')
-    if (!equal(actual, expected)) return { status: 401 } as const
+    const [saltHex, expected] = digest.split('.')
+    const salt = Buffer.from(saltHex, 'hex')
+    const matches = async (value: string) => equal((await hashPassword(value, salt, 32) as Buffer).toString('hex'), expected)
+    const pasted = password.trim()
+    if (!await matches(password) && !(pasted && pasted !== password && await matches(pasted))) {
+      return { status: 401 } as const
+    }
 
     const expiry = nowSeconds() + sessionSeconds
     const signature = sessionSignature(settings.secret, gallery, slug, digest, expiry)
