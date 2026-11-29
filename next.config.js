@@ -4,6 +4,7 @@ const nextConfig = {
   reactStrictMode: true,
   images: {
     formats: ["image/avif", "image/webp"],
+    localPatterns: [{ pathname: "/images/**", search: "" }],
     remotePatterns: [
       {
         protocol: "https",
@@ -44,6 +45,24 @@ const nextConfig = {
             key: "Content-Signal",
             value: "search=yes, ai-input=yes, ai-train=no, use=reference",
           },
+        ],
+      },
+      {
+        source: "/photos/:path*",
+        headers: [
+          { key: "Cache-Control", value: "private, no-store, max-age=0, must-revalidate" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
+          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "Content-Signal", value: "search=no, ai-input=no, ai-train=no" },
+          { key: "Content-Security-Policy", value: "connect-src 'self'; form-action 'self'; frame-ancestors 'none'" },
+        ],
+      },
+      {
+        source: "/api/photos/:path*",
+        headers: [
+          { key: "Cache-Control", value: "private, no-store, max-age=0, must-revalidate" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
+          { key: "Content-Signal", value: "search=no, ai-input=no, ai-train=no" },
         ],
       },
       {

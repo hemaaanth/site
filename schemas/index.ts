@@ -4,6 +4,7 @@ import table from './table'
 import textDiagram from './textDiagram'
 import chart from './chart'
 import chartControls from './chartControls'
+import photoGallery from './photoGallery'
 
 export const schemaTypes = [
   post,
@@ -12,5 +13,6 @@ export const schemaTypes = [
   textDiagram,
   chart,
   chartControls,
+  photoGallery,
 ]
 

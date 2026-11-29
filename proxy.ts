@@ -17,5 +17,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!api|_next|favicon.ico|llms.txt|posts/rss|cms(?:/|$)|preview(?:/|$)|.*\\..*).*)"],
+  matcher: ["/((?!api|_next|favicon.ico|llms.txt|posts/rss|photos(?:/|$)|cms(?:/|$)|preview(?:/|$)|.*\\..*).*)"],
 };

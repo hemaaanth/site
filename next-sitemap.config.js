@@ -4,7 +4,7 @@ module.exports = {
   generateRobotsTxt: true,
   sitemapSize: 5000,
   autoLastmod: false,
-  exclude: ["/links", "/meridian", "/posts/rss"],
+  exclude: ["/links", "/meridian", "/posts/rss", "/photos", "/photos/*"],
   additionalPaths: async (config) => {
     const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID;
     if (!projectId) return [];
