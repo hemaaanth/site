@@ -185,6 +185,7 @@ export default function PhotoGallery({ slug, tiles, locked }: {
         onFocus={photo ? event => { if (event.currentTarget.matches(':focus-visible')) warmDetail(photo, event.currentTarget) } : undefined}
         onBlur={cancelWarm}
       >
+        {item.teaser && <span className="photo-veil-grain" aria-hidden="true" />}
         {photo && <PhotoPreview slug={slug} photo={photo} sizes={sizes} eager={eager} />}
       </button>
     )
