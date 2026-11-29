@@ -87,11 +87,12 @@ test('photo routes protect HTML, page data, and all image variants', async () =>
   assert.match(lockedHtml, /data:image\/svg\+xml/)
   assert.doesNotMatch(lockedHtml, /Confidential fixture photo|data:image\/webp|\/detail|srcSet=|photo-pairings-portrait/)
   const mobilePairColumns = /--photo-narrow-columns:minmax\(0, [0-9.]+fr\) minmax\(0, [0-9.]+fr\)/g
-  assert.equal((lockedHtml.match(mobilePairColumns) ?? []).length, 3)
+  assert.equal((lockedHtml.match(mobilePairColumns) ?? []).length, 2)
   const birthdayLockedHtml = await (await get('/photos/birthday-ridge')).text()
   assert.match(birthdayLockedHtml, /<title[^>]*>Birthday ridge<\/title>/)
   assert.match(birthdayLockedHtml, /<h1[^>]*>Birthday ridge<\/h1>/)
-  assert.equal((birthdayLockedHtml.match(mobilePairColumns) ?? []).length, 1)
+  assert.equal((birthdayLockedHtml.match(mobilePairColumns) ?? []).length, 0)
+  assert.match(birthdayLockedHtml, /--photo-narrow-columns:minmax\(0, 1fr\)/)
   assert.doesNotMatch(birthdayLockedHtml, /Confidential fixture photo|data:image\/webp|\/detail|srcSet=/)
   const dataPath = `/_next/data/${buildId}/photos/locked-ridge.json`
   const lockedData = await get(dataPath)
@@ -140,8 +141,8 @@ test('photo routes protect HTML, page data, and all image variants', async () =>
   const grantedHtml = await (await get('/photos/locked-ridge', granted)).text()
   assert.match(grantedHtml, /<title[^>]*>Private ridge names<\/title>/)
   assert.match(grantedHtml, /<h1[^>]*>Private ridge names<\/h1>/)
-  assert.equal((grantedHtml.match(mobilePairColumns) ?? []).length, 3)
-  assert.equal((grantedHtml.match(/sizes="auto, \(max-width: 599px\) calc\(min\(100vw - 3rem, 46rem\) \* 0\.[0-9]{4}\)/g) ?? []).length, 6)
+  assert.equal((grantedHtml.match(mobilePairColumns) ?? []).length, 2)
+  assert.equal((grantedHtml.match(/sizes="auto, \(max-width: 599px\) calc\(min\(100vw - 3rem, 46rem\) \* 0\.[0-9]{4}\)/g) ?? []).length, 4)
   const grantedData = await get(dataPath, granted)
   privateHeaders(grantedData)
   const grantedProps = (await grantedData.json()).pageProps

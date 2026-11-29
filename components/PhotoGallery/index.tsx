@@ -189,7 +189,7 @@ export default function PhotoGallery({ slug, tiles, locked, children }: {
     if (!triple && Math.min(...ratios) / total < 0.29) return items.map(item => single(item))
     const pair = items.slice(0, 2)
     const pairTotal = ratios[0] + ratios[1]
-    const stack = Math.min(ratios[0], ratios[1]) / pairTotal < 0.35
+    const stack = Math.min(ratios[0], ratios[1]) / pairTotal < 0.46
     const style = {
       '--photo-columns': columns(items),
       '--photo-narrow-columns': stack ? 'minmax(0, 1fr)' : columns(pair),
