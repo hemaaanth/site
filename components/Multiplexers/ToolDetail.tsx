@@ -5,7 +5,7 @@ import { Logo } from './Logo'
 import { Tier } from './Tier'
 import { Tip } from './Tip'
 import { ICONS } from './FeatureIcons'
-import { CATEGORIES, formatNumber, STAGE_WORD, tierWord } from '../../lib/multiplexers'
+import { CATEGORIES, formatNumber, lifecycleWord, STAGE_WORD, tierWord } from '../../lib/multiplexers'
 import { paragraphs } from '../../lib/multiplexersNotable'
 import type { FeatureValue, Scored, Tool } from '../../lib/multiplexers'
 
@@ -95,7 +95,7 @@ export function ToolDetail({ tool, scored, overall, compared = false, compareFul
           <div className="mx-detail-title">
             <span className="mx-detail-name">{tool.name}</span>
             <span className="mx-detail-meta">
-              {[tool.status.stage && tool.status.stage !== 'unknown' ? STAGE_WORD[tool.status.stage] : null, tool.status.lifecycle !== 'unknown' ? tool.status.lifecycle : null, tool.license, tool.pricing.model, tool.taxonomy.surface]
+              {[tool.status.stage && tool.status.stage !== 'unknown' ? STAGE_WORD[tool.status.stage] : null, lifecycleWord(tool), tool.license, tool.pricing.model, tool.taxonomy.surface]
                 .filter(Boolean)
                 .join(' · ')}
             </span>
@@ -157,8 +157,8 @@ export function ToolDetail({ tool, scored, overall, compared = false, compareFul
               <li className="mx-feats-why">
                 <span>
                   {tierWord('pace', scored.dims.pace) === 'dormant'
-                    ? 'No sign of life in the window we look at, or the maker has called it.'
-                    : 'Set by the busiest cadence signal, capped by how recently anything happened.'}
+                    ? 'No recent releases or commits, or the maker called it.'
+                    : 'How fast it ships, capped by how recently it shipped.'}
                 </span>
               </li>
               {scored.paceSignals
@@ -172,10 +172,20 @@ export function ToolDetail({ tool, scored, overall, compared = false, compareFul
               <li>
                 <span className="mx-feats-k">Lifecycle</span>
                 <span className="mx-feats-v">
-                  {tool.status.lifecycle}
+                  {lifecycleWord(tool) ?? 'unknown'}
                   {tool.status.override ? ` (${tool.status.overrideReason})` : ''}
                 </span>
               </li>
+              {tool.status.acquiredBy && (
+                <li>
+                  <span className="mx-feats-k">Acquired</span>
+                  <span className="mx-feats-v">
+                    <LinkExternal href={tool.status.acquiredBy.url}>
+                      by {tool.status.acquiredBy.name}, {tool.status.acquiredBy.date}
+                    </LinkExternal>
+                  </span>
+                </li>
+              )}
               <li>
                 <span className="mx-feats-k">Stage</span>
                 <span className="mx-feats-v">{STAGE_WORD[tool.status.stage ?? 'unknown']}</span>

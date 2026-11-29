@@ -5,7 +5,7 @@ import { Tier } from './Tier'
 import { Tip } from './Tip'
 import { ToolDetail } from './ToolDetail'
 import { FeatureIconStrip, ICON_COLUMNS } from './FeatureIcons'
-import { DIMENSIONS } from '../../lib/multiplexers'
+import { DIMENSIONS, lifecycleWord } from '../../lib/multiplexers'
 import type { Scored, Tool } from '../../lib/multiplexers'
 
 export interface TableRow {
@@ -115,7 +115,7 @@ const Row = memo(function Row({ r, isOpen, compared, compareFull, onSelect, onCo
               >
                 <Logo slug={r.tool.slug} name="" size={18} />
                 <span className="mx-tool-name">{r.tool.name}</span>
-                {r.dimmed && <span className="mx-lifecycle">{r.tool.status.lifecycle}</span>}
+                {r.dimmed && <span className="mx-lifecycle">{lifecycleWord(r.tool)}</span>}
                 {STAGE_MARK[r.tool.status.stage] && (
                   <Tip className="mx-stage" title={STAGE_MARK[r.tool.status.stage].word} label={STAGE_MARK[r.tool.status.stage].word}>
                     <span aria-hidden>{STAGE_MARK[r.tool.status.stage].mark}</span>

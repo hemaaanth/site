@@ -77,6 +77,8 @@ export interface Tool {
     lifecycle: Lifecycle
     override: Lifecycle | null
     overrideReason: string | null
+    /** Who bought the maker, when, and the announcement. Set with or without the acquired override. */
+    acquiredBy?: { name: string; date: string; url: string } | null
     /** The maker's own label for the multiplexing surface today. */
     stage?: Stage
   }
@@ -101,6 +103,18 @@ export const DIMENSIONS: { key: string; label: string; kind: 'signal'; words: [s
   { key: 'feel', label: 'Feel', kind: 'signal', words: ['sluggish', 'sticky', 'fine', 'quick', 'instant'] },
 ]
 
+/**
+ * The lifecycle as the page shows it: "acquired by Factory" rather than just
+ * "acquired", and "active · acquired by Meta" for a bought tool that carries on.
+ */
+export function lifecycleWord(tool: Tool): string | null {
+  const { lifecycle, acquiredBy } = tool.status
+  if (lifecycle === 'acquired') return acquiredBy ? `acquired by ${acquiredBy.name}` : lifecycle
+  const word = lifecycle === 'unknown' ? null : lifecycle
+  if (!acquiredBy) return word
+  return [word, `acquired by ${acquiredBy.name}`].filter(Boolean).join(' · ')
+}
+
 /** The word for a tier on a dimension, or null when unscored. */
 export function tierWord(key: string, tier: number | null | undefined): string | null {
   const d = DIMENSIONS.find((x) => x.key === key)
@@ -119,7 +133,7 @@ export const RANK_DIMENSIONS: { key: string; label: string; hint: string }[] = [
   { key: 'reach', label: 'Reach', hint: 'how widely it’s used' },
   { key: 'pace', label: 'Pace', hint: 'how fast it ships' },
   { key: 'polish', label: 'Polish', hint: 'how finished it is' },
-  { key: 'depth', label: 'Depth', hint: 'beyond a tmux wrapper' },
+  { key: 'depth', label: 'Depth', hint: 'how much workflow it adds' },
   { key: 'feel', label: 'Feel', hint: 'speed and responsiveness' },
 ]
 /**
