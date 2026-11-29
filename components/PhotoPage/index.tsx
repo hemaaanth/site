@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 
 import { Main } from '../Layouts'
 
-export default function PhotoPage({ title = 'Photos', children }: { title?: string; children: ReactNode }) {
+export default function PhotoPage({ title = 'Photos', gallery, children }: { title?: string; gallery?: boolean; children: ReactNode }) {
   return (
     <>
       <Head>
@@ -13,7 +13,7 @@ export default function PhotoPage({ title = 'Photos', children }: { title?: stri
       <Main>
         <div className="ph-no-capture">
           <header>
-            <h1 className="mb-4 text-xl text-neutral-800 [font-variation-settings:'opsz'_32,_'wght'_500] dark:text-white sm:mb-0 sm:pb-6">
+            <h1 className="mb-4 text-xl text-neutral-800 [font-variation-settings:'opsz'_32,_'wght'_500] dark:text-white sm:mb-0 sm:pb-6" data-gallery-title={gallery || undefined}>
               {title}
             </h1>
           </header>

@@ -1,26 +1,26 @@
 import type { GetServerSideProps } from 'next'
 import { useRouter } from 'next/router'
-import { useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 
 import PhotoGallery from '../../components/PhotoGallery'
 import PhotoPage from '../../components/PhotoPage'
-import { galleryPhotos, photoAccess, setPhotoHeaders, type GalleryPhoto } from '../../lib/photos'
+import { galleryPhotos, galleryTiles, photoAccess, setPhotoHeaders, type GalleryPhoto, type GalleryTile } from '../../lib/photos'
 
-type Props = { state: 'locked'; slug: string } | { state: 'unavailable' } |
+type Props = { state: 'locked'; slug: string; tiles: GalleryTile[] } | { state: 'unavailable' } |
   { state: 'allowed'; slug: string; title: string; photos: GalleryPhoto[] }
 
 const messages = {
   idle: 'Use the password shared with this gallery.',
   pending: 'Checking the password…',
   wrong: 'That password didn’t match.',
-  limited: 'Too many tries. Wait a few minutes and try again.',
+  limited: 'Too many tries. Try again in a few minutes.',
   input: 'Check the password and try again.',
-  connection: 'Couldn’t connect. Open the gallery link directly and try again.',
-  unavailable: 'Unlocking is unavailable right now. Try again later.',
-  cookie: 'The gallery is still locked. Allow cookies and try again.',
+  connection: 'Open the gallery link and try again.',
+  unavailable: 'Can’t unlock right now. Try again later.',
+  cookie: 'Allow cookies and try again.',
 }
 
-function UnlockForm({ slug }: { slug: string }) {
+function UnlockForm({ slug, onReveal }: { slug: string; onReveal: (moveFocus: boolean) => void }) {
   const router = useRouter()
   const input = useRef<HTMLInputElement>(null)
   const [status, setStatus] = useState<keyof typeof messages>('idle')
@@ -29,7 +29,8 @@ function UnlockForm({ slug }: { slug: string }) {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (pending) return
-    const password = new FormData(event.currentTarget).get('password')
+    const form = event.currentTarget
+    const password = new FormData(form).get('password')
     setStatus('pending')
     try {
       const response = await fetch(`/api/photos/${slug}/unlock`, {
@@ -42,6 +43,7 @@ function UnlockForm({ slug }: { slug: string }) {
         body: JSON.stringify({ password }),
       })
       if (response.status === 204) {
+        onReveal(form.contains(document.activeElement))
         await router.replace(router.asPath, undefined, { scroll: false })
         setStatus('cookie')
         return
@@ -59,30 +61,43 @@ function UnlockForm({ slug }: { slug: string }) {
   }
 
   return (
-    <form onSubmit={submit} method="post" action={`/api/photos/${slug}/unlock`} className="photo-unlock">
-      <label className="block text-sm" htmlFor="gallery-password">Gallery password</label>
-      <div className="photo-unlock-controls">
-        <input ref={input} id="gallery-password" type="password" name="password" autoComplete="current-password"
-          className="rounded-lg border border-neutral-500/30 bg-transparent dark:border-neutral-700"
-          aria-describedby="gallery-password-status" aria-invalid={status === 'wrong' || status === 'input'}
-          onChange={() => { if (status === 'wrong' || status === 'input') setStatus('idle') }}
-          maxLength={256} readOnly={pending} required />
-        <button type="submit" className="link-share" aria-disabled={pending}>Unlock</button>
-      </div>
-      <p id="gallery-password-status" role="status" className="photo-unlock-status text-sm text-neutral-500 dark:text-silver-dark">
-        {messages[status]}
-      </p>
-    </form>
+    <div className="photo-curtain">
+      <form onSubmit={submit} method="post" action={`/api/photos/${slug}/unlock`} className="photo-unlock" aria-labelledby="gallery-password-label">
+        <label id="gallery-password-label" htmlFor="gallery-password">Gallery password</label>
+        <div className="photo-unlock-controls">
+          <input ref={input} id="gallery-password" type="password" name="password" autoComplete="current-password"
+            placeholder="Enter password" aria-describedby="gallery-password-status" aria-invalid={status === 'wrong' || status === 'input'}
+            onChange={() => { if (status === 'wrong' || status === 'input') setStatus('idle') }}
+            maxLength={256} readOnly={pending} required />
+          <button type="submit" className="link-share" aria-disabled={pending}>Unlock</button>
+        </div>
+        <p id="gallery-password-status" role="status" className="photo-unlock-status">{messages[status]}</p>
+      </form>
+    </div>
   )
 }
 
 export default function GalleryPage(props: Props) {
+  const gallery = useRef<HTMLDivElement>(null)
+  const restoreFocus = useRef(false)
   const title = props.state === 'allowed' ? props.title : 'Photos'
+
+  useEffect(() => {
+    if (props.state === 'allowed' && restoreFocus.current) {
+      restoreFocus.current = false
+      gallery.current?.focus({ preventScroll: true })
+    }
+  }, [props.state])
+
   return (
-    <PhotoPage title={title}>
-      {props.state === 'allowed' && <PhotoGallery key={props.slug} slug={props.slug} photos={props.photos} />}
-      {props.state === 'locked' && <UnlockForm key={props.slug} slug={props.slug} />}
-      {props.state === 'unavailable' && <p>This gallery is unavailable right now.</p>}
+    <PhotoPage title={title} gallery>
+      {props.state === 'unavailable' ? <p>This gallery is unavailable right now.</p> : (
+        <div ref={gallery} tabIndex={-1} role="region" aria-label="Photo gallery" key={props.slug}>
+          <PhotoGallery slug={props.slug} tiles={props.state === 'allowed' ? props.photos : props.tiles} locked={props.state === 'locked'}>
+            {props.state === 'locked' && <UnlockForm slug={props.slug} onReveal={moveFocus => { restoreFocus.current = moveFocus }} />}
+          </PhotoGallery>
+        </div>
+      )}
     </PhotoPage>
   )
 }
@@ -93,10 +108,13 @@ export const getServerSideProps: GetServerSideProps<Props> = async ({ params, re
   if (typeof slug !== 'string') return { notFound: true }
   const access = await photoAccess(slug, req.cookies, 'page')
   if (access.state === 'missing') return { notFound: true }
-  if (access.state === 'locked') return { props: { state: 'locked', slug } }
-  if (access.state === 'allowed') {
-    const photos = galleryPhotos(access.gallery)
-    if (photos) return { props: { state: 'allowed', slug, title: access.gallery.title, photos } }
+  if (access.state === 'locked' || access.state === 'allowed') {
+    const tiles = galleryTiles(access.gallery, access.settings.secret)
+    if (tiles) {
+      if (access.state === 'locked') return { props: { state: 'locked', slug, tiles } }
+      const photos = galleryPhotos(access.gallery, tiles)
+      if (photos) return { props: { state: 'allowed', slug, title: access.gallery.title, photos } }
+    }
   }
   res.statusCode = 503
   return { props: { state: 'unavailable' } }

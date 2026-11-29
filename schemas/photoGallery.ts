@@ -1,6 +1,6 @@
 import { defineArrayMember, defineField, defineType } from 'sanity'
 
-import { isPhotoSlug, maxGalleryPhotos, photoIdPattern } from '../lib/photo-format.mjs'
+import { isPhotoSlug, maxGalleryPhotos, photoIdPattern, photoTeaserPattern } from '../lib/photo-format.mjs'
 
 export default defineType({
   name: 'photoGallery',
@@ -39,6 +39,8 @@ export default defineType({
           defineField({ name: 'height', type: 'number', readOnly: true, hidden: true }),
           defineField({ name: 'widths', type: 'array', of: [{ type: 'number' }], readOnly: true, hidden: true }),
           defineField({ name: 'blur', type: 'text', readOnly: true, hidden: true }),
+          defineField({ name: 'teaser', type: 'string', readOnly: true, hidden: true,
+            validation: rule => rule.regex(photoTeaserPattern) }),
         ],
         preview: { select: { title: 'alt' } },
       })],

@@ -5,10 +5,12 @@ import http from 'node:http'
 import https from 'node:https'
 import { syncBuiltinESMExports } from 'node:module'
 import { isAbsolute, join, relative, resolve } from 'node:path'
+import { setTimeout as delay } from 'node:timers/promises'
 import { pathToFileURL, urlToHttpOptions } from 'node:url'
 import sharp from 'sharp'
 
 import { photoObjectKey } from '../lib/photo-format.mjs'
+import { photoTeaser } from './photo-teaser.mjs'
 
 const fixtureProject = 'mockphoto'
 const fixtureAccount = '0'.repeat(32)
@@ -46,26 +48,33 @@ function illustration(index, width, height) {
 async function prepare(directory) {
   await mkdir(directory, { mode: 0o700 })
   const documents = {}
+  const karaokeRatios = [2.403, 0.986, 1.295, 1.405, 1.459, 1.467, 1.339, 1.547]
   for (const [slug, title, access] of [
     ['mountain-light', 'Mountain light', 'public'], ['long-horizons', 'Long horizons', 'public'],
     ['locked-ridge', 'Private ridge names', 'locked'], ['other-ridge', 'Other private ridge', 'locked'],
+    ['empty-ridge', 'Empty private ridge', 'locked'],
     ['unconfigured-ridge', 'Do not expose this title', 'locked'], ['unpublished', 'An unpublished ridge', 'public'],
   ]) {
     const id = `${slug === 'unpublished' ? 'drafts.' : ''}gallery.${slug}`
     const gallery = { _id: id, _rev: 'fixture-rev-1', title, access, photos: [] }
-    const count = slug === 'mountain-light' ? 6 : slug === 'long-horizons' ? 9 : 1
+    const count = slug === 'mountain-light' ? 6 : slug === 'long-horizons' ? 9 :
+      slug === 'locked-ridge' ? karaokeRatios.length : slug === 'empty-ridge' ? 0 : 1
     for (let index = 0; index < count; index++) {
       const portrait = slug === 'mountain-light' && index === 1
       const width = portrait ? 1200 : 2400
-      const height = portrait ? 1800 : slug === 'long-horizons' ? 840 : 1100
+      const height = portrait ? 1800 : slug === 'long-horizons' ? 840 :
+        slug === 'locked-ridge' ? Math.round(width / karaokeRatios[index]) : 1100
       const asset = sha(`${id}/${index}`)
       const key = sha(`${id}/key/${index}`).slice(0, 32)
       const widths = [320, 640, 960, Math.min(1280, width), ...width > 1920 ? [1920] : []]
       const original = sharp(illustration(index % titles.length, width, height))
       const blur = await original.clone().resize({ width: 24, withoutEnlargement: true }).webp().toBuffer()
+      const teaser = slug === 'other-ridge' ? `data:image/webp;base64,${blur.toString('base64')}` :
+        await photoTeaser(original)
       gallery.photos.push({ _key: key, asset, width, height, widths,
         alt: access === 'locked' ? 'Confidential fixture photo' : titles[index % titles.length],
-        blur: `data:image/webp;base64,${blur.toString('base64')}` })
+        blur: `data:image/webp;base64,${blur.toString('base64')}`,
+        ...(slug === 'mountain-light' ? {} : { teaser }) })
       if (id.startsWith('drafts.')) continue
       await mkdir(join(directory, 'objects', 'photos', id, asset), { recursive: true })
       for (const variant of [...widths, 'detail']) {
@@ -77,7 +86,7 @@ async function prepare(directory) {
     documents[slug] = gallery
   }
   await mkdir(join(directory, 'attempts'))
-  const passwords = Object.fromEntries(['locked-ridge', 'other-ridge', 'mountain-light'].map(slug => {
+  const passwords = Object.fromEntries(['locked-ridge', 'other-ridge', 'mountain-light', 'empty-ridge'].map(slug => {
     const salt = randomBytes(16)
     const password = slug === 'mountain-light' ? ` ${fixturePassword} ` : fixturePassword
     return [slug, `${salt.toString('hex')}.${scryptSync(password, salt, 32).toString('hex')}`]
@@ -109,7 +118,8 @@ async function serviceFetch(input, options) {
     const mode = param('mode')
     const key = param('key')
     const { photos, ...gallery } = entry
-    if (mode === 'page') gallery.photos = photos.map(({ asset, ...photo }) => photo)
+    if (mode === 'page') gallery.photos = photos.map(({ _key, width, height, widths, teaser, alt }) =>
+      ({ _key, width, height, widths, teaser, alt }))
     if (mode === 'asset') gallery.photos = photos.filter(photo => photo._key === key)
     return Response.json({ result: [gallery], ms: 0 })
   }
@@ -129,6 +139,9 @@ async function serviceFetch(input, options) {
     }
     const object = url.pathname.match(/^\/fixture-photos\/(photos\/gallery\.[a-z0-9-]+\/[a-f0-9]{64}\/(?:[0-9]+|detail)\.webp)$/)
     if (!object || !['GET', 'HEAD'].includes(request.method)) return new Response(null, { status: 404 })
+    if (object[1].endsWith('/detail.webp') && process.env.PHOTOS_FIXTURE_DETAIL_DELAY_MS) {
+      await delay(Number(process.env.PHOTOS_FIXTURE_DETAIL_DELAY_MS))
+    }
     try {
       const data = await readFile(join(fixtureDir, 'objects', object[1]))
       return new Response(request.method === 'HEAD' ? null : data, {
@@ -191,6 +204,7 @@ if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.m
       stdio: 'inherit',
       env: {
         PATH: process.env.PATH, HOME: process.env.HOME, NEXT_TELEMETRY_DISABLED: '1',
+        PHOTOS_FIXTURE_DETAIL_DELAY_MS: process.env.PHOTOS_FIXTURE_DETAIL_DELAY_MS ?? '',
         NODE_OPTIONS: `--import=${import.meta.url}`, PHOTOS_FIXTURE_DIR: path,
         NEXT_PUBLIC_SANITY_PROJECT_ID: fixtureProject, NEXT_PUBLIC_SANITY_DATASET: 'mock',
         HARDCOVER_USERNAME: 'fixture', PHOTOS_SANITY_READ_TOKEN: fixtureToken,

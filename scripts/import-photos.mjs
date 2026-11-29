@@ -6,6 +6,7 @@ import sharp from 'sharp'
 
 import { isPhotoSlug, maxGalleryPhotos, maxPhotoBytes, photoObjectKey, photoWidths } from '../lib/photo-format.mjs'
 import { createPhotoStorage } from '../lib/photo-storage.mjs'
+import { photoTeaser } from './photo-teaser.mjs'
 
 class ImportError extends Error {}
 
@@ -42,8 +43,7 @@ async function preparePhoto(folder, entry, id, storage) {
   const detail = await encode(original.clone().resize({ width: 4096, height: 4096, fit: 'inside', withoutEnlargement: true }), 90)
   const { width, height } = detail.info
   const widths = [...new Set(photoWidths.map(candidate => Math.min(candidate, width)))]
-  const blur = await original.clone().resize({ width: 24, height: 24, fit: 'inside', withoutEnlargement: true })
-    .webp({ quality: 40 }).toBuffer()
+  const teaser = await photoTeaser(original)
   await upload(storage, id, asset, 'detail', detail.data)
   for (const size of widths) {
     const variant = await encode(original.clone().resize({ width: size, withoutEnlargement: true }), 84)
@@ -51,7 +51,7 @@ async function preparePhoto(folder, entry, id, storage) {
   }
   return {
     _type: 'galleryPhoto', _key: digest(entry.file).slice(0, 32), asset, width, height, widths,
-    alt: entry.alt, blur: `data:image/webp;base64,${blur.toString('base64')}`,
+    alt: entry.alt, teaser,
   }
 }
 
@@ -95,12 +95,13 @@ async function main() {
   const nextPhotos = (existing?.photos ?? []).map(photo => {
     const update = imported.get(photo._key)
     imported.delete(photo._key)
-    return update ? { ...update, alt: photo.alt } : photo
+    return update ? { ...photo, ...update, alt: photo.alt } : photo
   }).concat([...imported.values()])
   if (nextPhotos.length > maxGalleryPhotos) throw new ImportError('This gallery has too many photos.')
 
   const unchanged = existing && nextPhotos.length === existing.photos?.length &&
-    nextPhotos.every((photo, index) => photo._key === existing.photos[index]._key && photo.asset === existing.photos[index].asset)
+    nextPhotos.every((photo, index) => photo._key === existing.photos[index]._key &&
+      photo.asset === existing.photos[index].asset && photo.teaser === existing.photos[index].teaser)
   if (unchanged) {
     console.log('No new or changed photos. Studio edits were kept.')
     return

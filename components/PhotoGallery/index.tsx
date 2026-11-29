@@ -1,29 +1,68 @@
 import Image from 'next/image'
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 
-import type { GalleryPhoto } from '../../lib/photos'
+import type { GalleryPhoto, GalleryTile } from '../../lib/photos'
 
-const aspect = ({ width, height }: GalleryPhoto) => width / height
-
-function columns(photos: GalleryPhoto[]) {
-  return photos.map(photo => `minmax(0, ${aspect(photo)}fr)`).join(' ')
+function columns(tiles: GalleryTile[]) {
+  return tiles.map(tile => `minmax(0, ${tile.ratio}fr)`).join(' ')
 }
 
 function sizesFor(wide = 1, narrow = wide, portrait = 0) {
-  const size = (share: number) => `calc(${(share * 100).toFixed(3)}vw - ${(share * 48).toFixed(3)}px)`
-  const limit = (value: string, share: number) => portrait && share === 1 ? `min(${value}, ${28 * portrait}rem)` : value
-  return `(max-width: 599px) ${limit(size(narrow), narrow)}, (min-width: 896px) ${limit(`${Math.ceil(848 * wide)}px`, wide)}, ${limit(size(wide), wide)}`
+  const size = (share: number) => {
+    const width = `min(100vw - 3rem, 46rem) * ${share.toFixed(4)}`
+    return portrait && share === 1 ? `min(${width}, ${28 * portrait}rem)` : `calc(${width})`
+  }
+  return `(max-width: 599px) ${size(narrow)}, ${size(wide)}`
+}
+
+function veil(teaser?: string) {
+  if (!teaser) return undefined
+  const cells = teaser.match(/.{3}/g).map((color, index) =>
+    `<rect x="${index % 4}" y="${Math.floor(index / 4)}" width="1" height="1" fill="#${color}"/>`).join('')
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 4" preserveAspectRatio="none"><filter id="s" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation=".7" edgeMode="duplicate"/></filter><g filter="url(#s)">${cells}</g></svg>`
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`
 }
 
 function fileUrl(slug: string, photo: GalleryPhoto, variant: number | 'detail') {
-  return `/api/photos/${slug}/${photo.key}/${variant}`
+  return `/api/photos/${slug}/${photo.fileKey}/${variant}`
 }
 
-export default function PhotoGallery({ slug, photos }: { slug: string; photos: GalleryPhoto[] }) {
+function PhotoPreview({ slug, photo, sizes, eager }: { slug: string; photo: GalleryPhoto; sizes: string; eager: boolean }) {
+  const [loaded, setLoaded] = useState(false)
+  const source = fileUrl(slug, photo, photo.widths[Math.min(1, photo.widths.length - 1)])
+  return (
+    <picture data-loaded={loaded || undefined}>
+      <source srcSet={photo.widths.map(width => `${fileUrl(slug, photo, width)} ${width}w`).join(', ')} sizes={eager ? sizes : `auto, ${sizes}`} />
+      <Image unoptimized src={source} alt={photo.alt} width={photo.width} height={photo.height}
+        loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : undefined} onLoad={() => setLoaded(true)} />
+    </picture>
+  )
+}
+
+type DetailRequest = { key: string; abort: AbortController; url?: string; result: Promise<string | null> }
+
+function release(request: DetailRequest | null) {
+  request?.abort.abort()
+  if (request?.url) URL.revokeObjectURL(request.url)
+}
+
+function shouldWarmDetail() {
+  const { connection } = navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }
+  return !connection?.saveData && !['slow-2g', '2g', '3g'].includes(connection?.effectiveType ?? '') &&
+    !window.matchMedia('(prefers-reduced-data: reduce)').matches
+}
+
+export default function PhotoGallery({ slug, tiles, locked, children }: {
+  slug: string; tiles: GalleryTile[]; locked: boolean; children?: ReactNode
+}) {
   const [active, setActive] = useState<GalleryPhoto | null>(null)
+  const [detail, setDetail] = useState<string | null>(null)
   const [failed, setFailed] = useState(false)
   const dialog = useRef<HTMLDialogElement>(null)
+  const canvas = useRef<HTMLCanvasElement>(null)
   const opener = useRef<HTMLButtonElement>(null)
+  const request = useRef<DetailRequest | null>(null)
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
 
   useEffect(() => {
     function restore(event: PageTransitionEvent) {
@@ -33,100 +72,188 @@ export default function PhotoGallery({ slug, photos }: { slug: string; photos: G
     return () => window.removeEventListener('pageshow', restore)
   }, [])
 
-  function tile(photo: GalleryPhoto, sizes: string, eager = false) {
-    const source = fileUrl(slug, photo, photo.widths[Math.min(1, photo.widths.length - 1)])
+  useEffect(() => {
+    if (locked) dialog.current?.close()
+    return () => {
+      clearTimeout(timer.current)
+      release(request.current)
+      request.current = null
+    }
+  }, [locked])
+
+  function loadDetail(photo: GalleryPhoto) {
+    if (request.current?.key === photo.fileKey) return request.current
+    release(request.current)
+    const abort = new AbortController()
+    const entry: DetailRequest = {
+      key: photo.fileKey, abort,
+      result: fetch(fileUrl(slug, photo, 'detail'), { mode: 'same-origin', redirect: 'error', signal: abort.signal })
+        .then(async response => {
+          if (!response.ok) return null
+          const blob = await response.blob()
+          if (abort.signal.aborted) return null
+          entry.url = URL.createObjectURL(blob)
+          const image = new window.Image()
+          image.src = entry.url
+          await image.decode()
+          return abort.signal.aborted ? null : entry.url
+        }).catch(() => null),
+    }
+    request.current = entry
+    return entry
+  }
+
+  function warmDetail(photo: GalleryPhoto) {
+    if (!shouldWarmDetail() || dialog.current?.open) return
+    clearTimeout(timer.current)
+    timer.current = setTimeout(async () => {
+      const entry = loadDetail(photo)
+      if (!await entry.result && request.current === entry && !dialog.current?.open) {
+        release(entry)
+        request.current = null
+      }
+    }, 180)
+  }
+
+  function cancelWarm() { clearTimeout(timer.current) }
+
+  function openPhoto(photo: GalleryPhoto, button: HTMLButtonElement) {
+    if (!dialog.current || !canvas.current) return
+    cancelWarm()
+    opener.current = button
+    const preview = button.querySelector('img')
+    const surface = canvas.current
+    const width = Number(preview?.currentSrc.split('/').at(-1))
+    surface.width = 1
+    surface.height = 1
+    if (preview?.complete && preview.naturalWidth) {
+      surface.width = photo.widths.includes(width) ? width : preview.naturalWidth
+      surface.height = Math.round(surface.width * preview.naturalHeight / preview.naturalWidth)
+      surface.getContext('2d')?.drawImage(preview, 0, 0, surface.width, surface.height)
+    }
+    setFailed(false)
+    setDetail(null)
+    setActive(photo)
+    dialog.current.autofocus = true
+    dialog.current.showModal()
+    dialog.current.focus({ preventScroll: true })
+    const entry = loadDetail(photo)
+    void entry.result.then(url => {
+      if (request.current !== entry) return
+      if (!url) {
+        release(entry)
+        request.current = null
+      }
+      if (!dialog.current?.open) return
+      setDetail(url)
+      setFailed(!url)
+    })
+  }
+
+  function tile(item: GalleryTile, sizes: string, eager = false) {
+    const photo = !locked && 'fileKey' in item ? item as GalleryPhoto : null
     return (
       <button
-        key={photo.key}
+        key={item.tileKey}
         type="button"
         className="photo-tile"
-        data-portrait={aspect(photo) < 1 || undefined}
-        aria-label={`Open photo: ${photo.alt}`}
-        aria-haspopup="dialog"
-        onClick={event => {
-          opener.current = event.currentTarget
-          setFailed(false)
-          setActive(photo)
-          dialog.current?.showModal()
-        }}
-        style={{ '--photo-ratio': aspect(photo), backgroundImage: `url(${photo.blur})` } as CSSProperties}
+        data-tile={item.tileKey}
+        data-portrait={item.ratio < 1 || undefined}
+        style={{ '--photo-ratio': item.ratio, '--photo-veil': veil(item.teaser) } as CSSProperties}
+        disabled={!photo}
+        aria-label={photo ? `Open photo: ${photo.alt}` : undefined}
+        aria-haspopup={photo ? 'dialog' : undefined}
+        onClick={photo ? event => openPhoto(photo, event.currentTarget) : undefined}
+        onPointerEnter={photo ? event => {
+          if (event.pointerType === 'mouse' && window.matchMedia('(hover: hover) and (pointer: fine)').matches) warmDetail(photo)
+        } : undefined}
+        onPointerLeave={cancelWarm}
+        onFocus={photo ? event => { if (event.currentTarget.matches(':focus-visible')) warmDetail(photo) } : undefined}
+        onBlur={cancelWarm}
       >
-        <picture>
-          <source srcSet={photo.widths.map(width => `${fileUrl(slug, photo, width)} ${width}w`).join(', ')} sizes={eager ? sizes : `auto, ${sizes}`} />
-          <Image unoptimized src={source} alt={photo.alt} width={photo.width} height={photo.height}
-            loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : undefined} />
-        </picture>
+        {photo && <PhotoPreview slug={slug} photo={photo} sizes={sizes} eager={eager} />}
       </button>
     )
   }
 
-  function single(photo: GalleryPhoto, eager = false, lead = false) {
+  function single(item: GalleryTile, eager = false, lead = false) {
     return (
-      <div className={lead ? 'photo-lead' : 'photo-single'}>
-        {tile(photo, sizesFor(1, 1, aspect(photo) < 1 ? aspect(photo) : 0), eager)}
+      <div key={item.tileKey} className={lead ? 'photo-lead' : 'photo-single'}>
+        {tile(item, sizesFor(1, 1, item.ratio < 1 ? item.ratio : 0), eager)}
       </div>
     )
   }
 
-  function row(photos: GalleryPhoto[], width = 1) {
-    if (photos.length === 1) return single(photos[0])
-    const ratios = photos.map(aspect)
+  function row(items: GalleryTile[], width = 1) {
+    if (items.length === 1) return single(items[0])
+    const ratios = items.map(item => item.ratio)
     const total = ratios.reduce((sum, ratio) => sum + ratio, 0)
-    const stack = Math.max(...ratios) / Math.min(...ratios) > 2.5
-    const triple = photos.length === 3
+    const triple = items.length === 3
+    if (!triple && Math.min(...ratios) / total < 0.29) return items.map(item => single(item))
+    const pairTotal = triple ? ratios[0] + ratios[1] : total
+    const stack = Math.min(ratios[0], ratios[1]) / pairTotal < 0.35
     const style = {
-      '--photo-columns': columns(photos),
-      '--photo-narrow-columns': stack ? 'minmax(0, 1fr)' : columns(triple ? photos.slice(0, 2) : photos),
+      '--photo-columns': columns(items),
+      '--photo-narrow-columns': stack ? 'minmax(0, 1fr)' : columns(triple ? items.slice(0, 2) : items),
     } as CSSProperties
     return (
       <div className="photo-row" style={style}>
-        {photos.map((photo, index) => {
-          const narrow = stack || (triple && index === 2) ? 1 : ratios[index] / (triple ? ratios[0] + ratios[1] : total)
-          return tile(photo, sizesFor(width * ratios[index] / total, narrow, ratios[index] < 1 ? ratios[index] : 0))
+        {items.map((item, index) => {
+          const narrow = stack || (triple && index === 2) ? 1 : ratios[index] / pairTotal
+          return tile(item, sizesFor(width * ratios[index] / total, narrow, item.ratio < 1 ? item.ratio : 0))
         })}
       </div>
     )
   }
 
-  function pairings(photos: GalleryPhoto[]) {
-    if (!photos.length) return null
-    if (photos.length === 4 && aspect(photos[0]) < 1 && photos.slice(1).every(photo => aspect(photo) >= 1)) {
-      const [portrait, first, second, wide] = photos
-      const top = aspect(first) + aspect(second)
-      const side = 1 / (1 / top + 1 / aspect(wide))
-      const share = aspect(portrait) / (aspect(portrait) + side)
-      const gapAdjustment = share * (side * (1 - 1 / top) - 1)
-      return (
-        <div className="photo-pairings-portrait" style={{
-          '--photo-portrait-column': `calc(${share * 100}% + var(--photo-gap) * ${gapAdjustment})`,
-        } as CSSProperties}>
-          {tile(portrait, sizesFor(share, 1, aspect(portrait)))}
-          <div className="photo-group">
-            {row([first, second], 1 - share)}
-            {tile(wide, sizesFor(1 - share, 1))}
+  function pairings(items: GalleryTile[]) {
+    if (!items.length) return null
+    if (items.length === 4 && items[0].ratio < 1 && items.slice(1).every(item => item.ratio >= 1)) {
+      const [portrait, first, second, wide] = items
+      const top = first.ratio + second.ratio
+      const side = 1 / (1 / top + 1 / wide.ratio)
+      const share = portrait.ratio / (portrait.ratio + side)
+      const smallest = Math.min(share, (1 - share) * Math.min(first.ratio, second.ratio) / top)
+      if (smallest >= 0.29) {
+        const gapAdjustment = share * (side * (1 - 1 / top) - 1)
+        return (
+          <div className="photo-pairings-portrait" style={{
+            '--photo-portrait-column': `calc(${share * 100}% + var(--photo-gap) * ${gapAdjustment})`,
+          } as CSSProperties}>
+            {tile(portrait, sizesFor(share, 1, portrait.ratio))}
+            <div className="photo-group">
+              {row([first, second], 1 - share)}
+              {tile(wide, sizesFor(1 - share, 1))}
+            </div>
           </div>
-        </div>
-      )
+        )
+      }
     }
-    if (photos.length === 3 && photos.every(photo => aspect(photo) >= 1)) return row(photos)
-    return <>{row(photos.slice(0, 2))}{photos.length > 2 && row(photos.slice(2))}</>
+    if (items.length === 3 && Math.min(...items.map(item => item.ratio)) /
+      items.reduce((sum, item) => sum + item.ratio, 0) >= 0.27) return row(items)
+    return <>{row(items.slice(0, 2))}{items.length > 2 && row(items.slice(2))}</>
   }
 
   return (
     <>
-      <div className="photo-mosaic">
-        {Array.from({ length: Math.ceil(photos.length / 5) }, (_, groupIndex) => {
-          const [lead, ...tiles] = photos.slice(groupIndex * 5, groupIndex * 5 + 5)
-          return (
-            <div key={lead.key} className="photo-group">
-              {single(lead, groupIndex === 0, true)}
-              {pairings(tiles)}
-            </div>
-          )
-        })}
+      <div className="photo-stage">
+        <div className="photo-mosaic" aria-hidden={locked || undefined}>
+          {Array.from({ length: Math.ceil(tiles.length / 5) }, (_, groupIndex) => {
+            const [lead, ...rest] = tiles.slice(groupIndex * 5, groupIndex * 5 + 5)
+            return (
+              <div key={lead.tileKey} className="photo-group">
+                {single(lead, groupIndex === 0, true)}
+                {pairings(rest)}
+              </div>
+            )
+          })}
+        </div>
+        {children}
+        {!locked && !tiles.length && <p>This gallery has no photos yet.</p>}
       </div>
       <dialog
         ref={dialog}
+        tabIndex={-1}
         className="photo-viewer"
         aria-label="Full-screen photo"
         onClick={event => {
@@ -134,18 +261,23 @@ export default function PhotoGallery({ slug, photos }: { slug: string; photos: G
         }}
         onClose={() => {
           setActive(null)
+          setDetail(null)
+          canvas.current?.getContext('2d')?.clearRect(0, 0, canvas.current.width, canvas.current.height)
           opener.current?.focus({ preventScroll: true })
+          cancelWarm()
         }}
       >
-        <button className="photo-close" type="button" onClick={() => dialog.current?.close()} autoFocus aria-label="Close photo">×</button>
-        {active && (
-          <div className="photo-detail" style={{ backgroundImage: `url(${active.blur})`, aspectRatio: active.width / active.height }}>
-            {failed ? <p role="status">This photo could not load.</p> : (
-              <Image unoptimized src={fileUrl(slug, active, 'detail')} alt={active.alt}
-                width={active.width} height={active.height} loading="eager" onError={() => setFailed(true)} />
-            )}
-          </div>
-        )}
+        <button className="photo-close" type="button" onClick={() => dialog.current?.close()} aria-label="Close photo">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeLinecap="round">
+            <path d="m4 4 10 10M14 4 4 14" />
+          </svg>
+        </button>
+        <div className="photo-detail" hidden={locked || !active}
+          style={{ '--photo-ratio': active?.ratio ?? 1, '--photo-veil': veil(active?.teaser) } as CSSProperties}>
+          <canvas ref={canvas} role="img" aria-label={active?.alt} />
+          {detail && active && !locked && <Image unoptimized src={detail} alt="" width={active.width} height={active.height} />}
+          {failed && <p role="status">The full-size photo could not load.</p>}
+        </div>
       </dialog>
     </>
   )

@@ -4,7 +4,7 @@ import { createHmac, scrypt, timingSafeEqual } from 'node:crypto'
 import { isIP } from 'node:net'
 import { promisify } from 'node:util'
 
-import { isPhotoSlug, maxGalleryPhotos, photoAssetPattern, photoIdPattern, photoKeyPattern } from './photo-format.mjs'
+import { isPhotoSlug, maxGalleryPhotos, photoAssetPattern, photoIdPattern, photoKeyPattern, photoTeaserPattern } from './photo-format.mjs'
 import { createPhotoStorage } from './photo-storage.mjs'
 
 type StoredPhoto = {
@@ -13,7 +13,7 @@ type StoredPhoto = {
   width: number
   height: number
   widths: number[]
-  blur?: string
+  teaser?: string
   alt?: string
 }
 
@@ -25,10 +25,15 @@ type Gallery = {
   photos?: StoredPhoto[]
 }
 
-export type GalleryPhoto = {
-  key: string
+export type GalleryTile = {
+  tileKey: string
+  ratio: number
+  teaser?: string
+}
+
+export type GalleryPhoto = GalleryTile & {
+  fileKey: string
   alt: string
-  blur: string
   width: number
   height: number
   widths: number[]
@@ -117,7 +122,7 @@ export async function photoAccess(
     const galleries = await settings.client.fetch<Gallery[]>(`*[_type == "photoGallery" &&
       _id in path("gallery.*") && slug.current == $slug][0...2]{
         _id, _rev, access, title,
-        "photos": select($mode == "page" => photos[]{_key, width, height, widths, blur, alt},
+        "photos": select($mode == "page" => photos[]{_key, width, height, widths, teaser, alt},
           $mode == "asset" => photos[_key == $key]{_key, asset, widths})
       }`, { slug, key, mode }, { cache: 'no-store', signal: AbortSignal.timeout(8000) })
     if (galleries.length !== 1) return { state: 'missing' } as const
@@ -143,22 +148,36 @@ export async function photoAccess(
   }
 }
 
-export function galleryPhotos(gallery: Gallery): GalleryPhoto[] | null {
-  if (typeof gallery.title !== 'string' || !gallery.title.trim() || gallery.title.length > 160 ||
-      !Array.isArray(gallery.photos) || !gallery.photos.length || gallery.photos.length > maxGalleryPhotos) return null
+export function galleryTiles(gallery: Gallery, secret: string): GalleryTile[] | null {
+  const stored = gallery.photos ?? []
+  if (!Array.isArray(stored) || stored.length > maxGalleryPhotos) return null
   const keys = new Set<string>()
-  const photos: GalleryPhoto[] = []
-  for (const { _key, width, height, widths, blur, alt } of gallery.photos) {
-    if (!photoKeyPattern.test(_key) || keys.has(_key) ||
+  const tiles: GalleryTile[] = []
+  for (const photo of stored) {
+    if (!photo) return null
+    const { _key, width, height, teaser } = photo
+    if (typeof _key !== 'string' || !photoKeyPattern.test(_key) || keys.has(_key) ||
         !Number.isInteger(width) || width < 1 || width > 4096 ||
-        !Number.isInteger(height) || height < 1 || height > 4096 ||
-        !Array.isArray(widths) || !widths.length || widths.length > 5 ||
+        !Number.isInteger(height) || height < 1 || height > 4096) return null
+    keys.add(_key)
+    tiles.push({
+      tileKey: sign(secret, 'tile', gallery._id, _key).slice(0, 22),
+      ratio: width / height,
+      ...(typeof teaser === 'string' && photoTeaserPattern.test(teaser) ? { teaser } : {}),
+    })
+  }
+  return tiles
+}
+
+export function galleryPhotos(gallery: Gallery, tiles: GalleryTile[]): GalleryPhoto[] | null {
+  if (typeof gallery.title !== 'string' || !gallery.title.trim() || gallery.title.length > 160) return null
+  const photos: GalleryPhoto[] = []
+  for (const [index, { _key, width, height, widths, alt }] of (gallery.photos ?? []).entries()) {
+    if (!Array.isArray(widths) || !widths.length || widths.length > 5 ||
         !widths.every((size, index) => Number.isInteger(size) && size > (widths[index - 1] ?? 0) &&
           size <= Math.min(width, 1920)) ||
-        typeof blur !== 'string' || blur.length > 4096 || !/^data:image\/webp;base64,[a-zA-Z0-9+/=]+$/.test(blur) ||
         typeof alt !== 'string' || !alt.trim() || alt.length > 300) return null
-    keys.add(_key)
-    photos.push({ key: _key, width, height, widths, blur, alt })
+    photos.push({ ...tiles[index], fileKey: _key, width, height, widths, alt })
   }
   return photos
 }

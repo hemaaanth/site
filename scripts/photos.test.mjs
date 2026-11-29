@@ -4,6 +4,8 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import sharp from 'sharp'
 
+import { photoTeaserPattern } from '../lib/photo-format.mjs'
+
 const base = process.env.PHOTOS_TEST_URL || 'http://127.0.0.1:3000'
 const origin = process.env.PHOTOS_TEST_ORIGIN
 const directory = process.env.PHOTOS_TEST_FIXTURE_DIR
@@ -54,17 +56,16 @@ test('photo routes protect HTML, page data, and all image variants', async () =>
   privateHeaders(mixed)
   const mixedHtml = await mixed.text()
   assert.match(mixed.headers.get('content-type') ?? '', /text\/html/)
-  assert.match(mixedHtml, /photo-pairings-portrait/)
-  assert.match(mixedHtml, /data-portrait="true"[^>]*--photo-ratio:0\.6666666666666666;/)
+  assert.match(mixedHtml, /data-portrait="true"[^>]*--photo-ratio:0\.6666666666666666/)
   assert.match(mixedHtml, /srcSet=.*?320w.*?1920w/i)
   assert.match(mixedHtml, /loading="lazy"/)
-  assert.match(mixedHtml, /data:image\/webp;base64,/)
+  assert.doesNotMatch(mixedHtml, /data:image\/webp;base64,/)
   assert.doesNotMatch(mixedHtml, /\/detail|cloudflarestorage|fixture-rev-1|photo-fixture-not-a-real-token/)
   assert.equal((await get('/api/markdown?path=/photos/mountain-light')).status, 400)
   const wideHtml = await (await get('/photos/long-horizons')).text()
   assert.equal((wideHtml.match(/class="photo-lead"/g) ?? []).length, 2)
   assert.doesNotMatch(wideHtml, /photo-pairings-portrait/)
-  assert.equal((wideHtml.match(/--photo-ratio:2\.857142857142857;/g) ?? []).length, 9)
+  assert.equal((wideHtml.match(/--photo-ratio:2\.857142857142857(?=;|")/g) ?? []).length, 9)
   assert.match(wideHtml, /--photo-columns:(?:minmax\(0, 2\.857142857142857fr\) ?){3};--photo-narrow-columns:(?:minmax\(0, 2\.857142857142857fr\) ?){2}/)
 
   const indexAsset = await get(image('mountain-light', 320))
@@ -79,17 +80,38 @@ test('photo routes protect HTML, page data, and all image variants', async () =>
   privateHeaders(locked)
   const lockedHtml = await locked.text()
   assert.match(lockedHtml, /Gallery password/)
-  assert.doesNotMatch(lockedHtml, /Private ridge names|Confidential fixture photo|data:image|\/detail/)
+  assert.match(lockedHtml, /data:image\/svg\+xml/)
+  assert.doesNotMatch(lockedHtml, /Private ridge names|Confidential fixture photo|data:image\/webp|\/detail|srcSet=|photo-pairings-portrait/)
   const dataPath = `/_next/data/${buildId}/photos/locked-ridge.json`
   const lockedData = await get(dataPath)
   assert.equal(lockedData.status, 200)
   privateHeaders(lockedData)
-  assert.deepEqual((await lockedData.json()).pageProps, { state: 'locked', slug: 'locked-ridge' })
-  for (const variant of [...galleries['locked-ridge'].photos[0].widths, 'detail']) {
-    const response = await get(image('locked-ridge', variant))
-    assert.equal(response.status, 404)
-    privateHeaders(response)
+  const lockedProps = (await lockedData.json()).pageProps
+  assert.deepEqual(JSON.parse(lockedHtml.match(/<script id="__NEXT_DATA__" type="application\/json">(.*?)<\/script>/s)[1]).props.pageProps, lockedProps)
+  assert.deepEqual(Object.keys(lockedProps).sort(), ['slug', 'state', 'tiles'])
+  assert.equal(lockedProps.state, 'locked')
+  assert.equal(lockedProps.tiles.length, 8)
+  for (const [index, { _key, asset, widths, width, height, teaser }] of galleries['locked-ridge'].photos.entries()) {
+    const tile = lockedProps.tiles[index]
+    assert.deepEqual(Object.keys(tile).sort(), ['ratio', 'teaser', 'tileKey'])
+    assert.match(tile.tileKey, /^[\w-]{22}$/)
+    assert.equal(tile.ratio, width / height)
+    assert.equal(tile.teaser, teaser)
+    assert.match(tile.teaser, photoTeaserPattern)
+    for (const secret of [_key, asset, `/api/photos/locked-ridge/${_key}`]) assert.ok(!lockedHtml.includes(secret))
+    for (const variant of [...widths, 'detail']) {
+      const response = await get(`/api/photos/locked-ridge/${_key}/${variant}`)
+      assert.equal(response.status, 404)
+      privateHeaders(response)
+    }
   }
+  const malformed = (await (await get(`/_next/data/${buildId}/photos/other-ridge.json`)).json()).pageProps
+  assert.deepEqual(Object.keys(malformed.tiles[0]).sort(), ['ratio', 'tileKey'])
+  const emptyPath = `/_next/data/${buildId}/photos/empty-ridge.json`
+  assert.deepEqual((await (await get(emptyPath)).json()).pageProps.tiles, [])
+  const emptyUnlock = await unlock('empty-ridge', password)
+  assert.equal(emptyUnlock.status, 204)
+  assert.match(await (await get('/photos/empty-ridge', { headers: { Cookie: emptyUnlock.headers.get('set-cookie').split(';')[0] } })).text(), /This gallery has no photos yet/)
   assert.equal((await unlock('locked-ridge', password, 'https://other.invalid')).status, 403)
   assert.equal((await unlock('locked-ridge', password, 'null')).status, 403)
   const wrong = await unlock('locked-ridge', 'incorrect-fixture-password')
@@ -106,7 +128,9 @@ test('photo routes protect HTML, page data, and all image variants', async () =>
   assert.match(await (await get('/photos/locked-ridge', granted)).text(), /Private ridge names/)
   const grantedData = await get(dataPath, granted)
   privateHeaders(grantedData)
-  assert.equal((await grantedData.json()).pageProps.state, 'allowed')
+  const grantedProps = (await grantedData.json()).pageProps
+  assert.equal(grantedProps.state, 'allowed')
+  assert.deepEqual(grantedProps.photos.map(({ tileKey, ratio, teaser }) => ({ tileKey, ratio, teaser })), lockedProps.tiles)
   const detail = await get(image('locked-ridge'), granted)
   assert.equal(detail.status, 200)
   privateHeaders(detail)
