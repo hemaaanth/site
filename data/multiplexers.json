@@ -413,10 +413,10 @@
         "reachRationale": "120 contributors, 264 Homebrew installs in 30 days, 1,847 downloads from five release assets, and a 118-point Show HN support an established user base. I discounted 3,294 stars as attention and the 5,567-member Discord because it belongs to Mozilla Open Source AI, not AoE.",
         "polish": 3,
         "depth": 4,
-        "feel": 4,
+        "feel": 5,
         "polishRationale": "HN user gavmor called it a daily driver in April and July 2026, and in March 2026 said it 'works pretty good so far'. User GitHub issues from July to September 2026 report a desynced TUI preview, sessions flipping to Error under load and a live pane that stays blank until a resize, so the finish is dependable but not flawless.",
         "depthRationale": "My call: deep, not the deepest. It reaches beyond tmux through managed worktrees, containers, ACP structured views, diff comments, API control, remote phone access and plugin workers, but much of that sits on top of tmux sessions rather than a workflow of its own, and the CityHall team layer is still experimental.",
-        "feelRationale": "The TUI is native Rust and streams tmux output through a persistent channel instead of polling. In August 2026 a user on the older 1.5.0 release reported on GitHub that it was 'extremely slow', with laggy typing and scrolling, and the maintainer shipped a fix within a day. A July 2026 user report of a live region that needs a resize to repaint is the main remaining rough edge."
+        "feelRationale": "Measured in a Linux Debian 12 Boat Sandbox (8 vCPU, 16 GB RAM) on 2026-11-29 (v1.26.0): 75 ms cold start with the daemon stopped, 98 ms to create a session and 15 ms to switch sessions, near the timing harness floor. Idle cost was 105 MB RSS and about 2% CPU from the status spinner. The TUI is native Rust and streams tmux output through a persistent channel; an August 2026 user report of lag on the older 1.5.0 release was fixed within a day."
       },
       "status": {
         "lifecycle": "active",
@@ -3089,6 +3089,208 @@
       }
     },
     {
+      "slug": "chloe",
+      "name": "Chloe",
+      "tagline": "Terminal Multiplexer for AI Coding Agents",
+      "valueProp": "A Rust TUI that pairs a task kanban and an AI-generated roadmap with agent panes, each card in its own Git worktree or Jujutsu workspace. It supports four agent CLIs and has shipped no release since January 2026.",
+      "website": "https://getchloe.sh",
+      "repo": "KevinEdry/chloe",
+      "docs": "https://github.com/KevinEdry/chloe/tree/main/docs/src/app/docs",
+      "changelog": "https://github.com/KevinEdry/chloe/blob/main/CHANGELOG.md",
+      "license": "MIT",
+      "maker": {
+        "name": "Kevin Edry (KevinEdry)",
+        "type": "indie",
+        "funding": "none; homepage says 'no investors, no exit strategy'; solo project by a former VP R&D at Youleap (GitHub profile)"
+      },
+      "pricing": {
+        "model": "byo-subscription",
+        "notes": "Free under MIT with no paid tier. Chloe launches agent CLIs you already installed and signed into; its AI task classification and roadmap generation run one-shot through the provider you select, on your own plan."
+      },
+      "taxonomy": {
+        "interface": [
+          "tui"
+        ],
+        "host": [
+          "local"
+        ],
+        "surface": "kanban"
+      },
+      "features": {
+        "platforms": {
+          "macos": true,
+          "windows": false,
+          "linux": true,
+          "ios": false,
+          "android": false,
+          "web": false,
+          "cli": "partial",
+          "tui": true
+        },
+        "execution": {
+          "local": true,
+          "remoteOwn": false,
+          "cloudManaged": false,
+          "selfHostServer": false
+        },
+        "agents": {
+          "claudeCode": true,
+          "codex": false,
+          "geminiCli": true,
+          "copilotCli": false,
+          "opencode": true,
+          "cursorAgent": false,
+          "amp": true,
+          "pi": false,
+          "anyCli": "partial",
+          "builtIn": false
+        },
+        "isolation": {
+          "worktrees": true,
+          "containers": false,
+          "branchPerTask": true,
+          "diffReview": true,
+          "prCreation": false,
+          "mergeAssist": true,
+          "checkpoints": false
+        },
+        "orchestration": {
+          "parallelSessions": true,
+          "taskBoard": true,
+          "subagents": false,
+          "automations": false,
+          "notifications": "partial",
+          "crossAgentMessaging": false,
+          "voice": false
+        },
+        "collaboration": {
+          "multiUser": false,
+          "sharedSessions": false,
+          "teamBilling": false
+        },
+        "openness": {
+          "openSource": true,
+          "selfHostable": true,
+          "byoSubscription": true,
+          "telemetryOptOut": true,
+          "pluginSystem": false,
+          "apiOrMcp": false
+        }
+      },
+      "featureNotes": {
+        "platforms.macos": "Prebuilt binaries for Apple silicon and Intel Macs via the curl installer or GitHub releases.",
+        "platforms.windows": "The homepage says it runs on Windows, but install.sh exits with 'Windows is not supported. Please use WSL.', releases ship no Windows binary, and user issue #20 (2026-02-25) reports it does not compile on Windows; community PR #19 adding support is unmerged.",
+        "platforms.linux": "x86_64 Linux binary only; no ARM Linux build in the release workflow.",
+        "platforms.cli": "The `chloe` binary opens the TUI; its only subcommands are `init` and an internal `notify` used by agent hooks. You cannot start or steer agents from the command line.",
+        "agents.anyCli": "A plain shell pane (`c`) runs any command, but task launch, auto-detection and state tracking cover only the four built-in providers (fixed AgentProvider enum in src/types/provider.rs).",
+        "agents.builtIn": "No agent of its own. AI task classification and roadmap generation call the selected provider CLI in one-shot mode.",
+        "isolation.worktrees": "Starting a task can create a Git worktree under .chloe/worktrees on branch chloe/<task-slug>, or a Jujutsu workspace under .chloe/workspaces when jj is the configured VCS; a Worktree tab lists, opens and deletes them.",
+        "isolation.branchPerTask": "Git worktrees get a dedicated chloe/<task-slug> branch per task; jj workspaces are named chloe-<task-slug>-<short-id>.",
+        "isolation.diffReview": "When an agent finishes, its card moves to Review, where a popup shows unified or side-by-side diffs and 'Request Changes' sends feedback back to the agent.",
+        "isolation.prCreation": "The Pull Requests tab is a read-only `gh pr list` view refreshed every 30 seconds; `o` opens a PR in the browser. Nothing creates PRs.",
+        "isolation.mergeAssist": "'Merge to Branch' from the Review dialog merges the worktree branch, and on conflicts 'Resolve Conflicts' prompts the agent to fix them. Docs say merge is supported for Git worktrees only, not jj.",
+        "orchestration.parallelSessions": "Many instances at once, shown in single, horizontal, vertical or 2x2 grid layouts. Docs note live sessions do not survive an app restart.",
+        "orchestration.taskBoard": "Planning, In Progress, Review and Done columns with Kanban and Focus views; cards auto-move to Review when the agent finishes. A separate Roadmap tab turns AI-generated items into tasks.",
+        "orchestration.notifications": "Per-instance states (Idle, Running, Needs Permissions, Done) come from Claude Code hooks and OpenCode events and show inside the TUI only; no OS, desktop or push notification was found in docs or source.",
+        "openness.selfHostable": "Fully local; state lives in .chloe/state.json and there is no vendor server.",
+        "openness.telemetryOptOut": "Nothing to opt out of: README and homepage say 'No cloud sync. No telemetry.', and the source has no HTTP or analytics crates. Only the docs website uses Vercel analytics, and the PR tab shells out to the GitHub CLI.",
+        "openness.pluginSystem": "False: no plugin, extension or scripting mechanism exists. The only extension point is the Settings provider registry (src/types/provider.rs, src/views/settings/state.rs), which lets you change the command, arguments and environment of the four built-in providers plus the IDE, terminal and shell commands; it cannot add a provider, view or panel, and no docs page describes extensions. Claude Code hooks written into each worktree are agent-side and count for nothing.",
+        "openness.apiOrMcp": "No control API or MCP server; the `notify` subcommand is internal hook IPC over a Unix socket."
+      },
+      "supportedAgents": [
+        "Claude Code",
+        "Gemini CLI",
+        "Amp",
+        "OpenCode",
+        "plain shell"
+      ],
+      "traction": {
+        "github": {
+          "repo": "KevinEdry/chloe",
+          "description": "Rust-based terminal UI (TUI) application that serves as a Claude Code Instances Manager.",
+          "homepage": "https://getchloe.sh/",
+          "createdAt": "2026-01-07T03:37:25Z",
+          "pushedAt": "2026-04-17T15:35:36Z",
+          "archived": false,
+          "license": "MIT",
+          "topics": [],
+          "stars": 39,
+          "forks": 8,
+          "watchers": 0,
+          "openIssues": 11,
+          "contributors": 2,
+          "commits30d": 0,
+          "commits90d": 0,
+          "lastCommitAt": "2026-03-01T19:39:11Z",
+          "releases": {
+            "count90d": 0,
+            "latestTag": "v0.4.0",
+            "latestAt": "2026-01-16T23:29:10Z",
+            "assetDownloadsLast5": 1111
+          },
+          "fetchedAt": "2026-11-29T19:35:27.226Z"
+        },
+        "downloads": {
+          "npm": {},
+          "pypi": {},
+          "crates": {},
+          "brewCask": null,
+          "brewFormula": null,
+          "fetchedAt": "2026-11-29T19:40:24.120Z"
+        },
+        "social": {
+          "x": null,
+          "discord": {
+            "invite": "Pqdb9ZGvVV",
+            "guild": "Chloe",
+            "members": 5,
+            "online": 1,
+            "fetchedAt": "2026-11-29T19:37:15.165Z"
+          },
+          "hn": {
+            "query": "getchloe.sh",
+            "stories": 0,
+            "top": null,
+            "fetchedAt": "2026-11-29T19:37:15.193Z"
+          },
+          "fetchedAt": "2026-11-29T19:37:15.193Z"
+        }
+      },
+      "activity": {
+        "lastCommitAt": "2026-03-01T19:39:11Z",
+        "commits30d": 0,
+        "commits90d": 0,
+        "lastReleaseAt": "2026-01-16T23:29:10Z",
+        "lastReleaseTag": "v0.4.0",
+        "releases90d": 0,
+        "lastChangelogAt": "2026-01-16",
+        "changelogCadence": "4 releases in 8 days (2026-01-09 to 2026-01-16), none since"
+      },
+      "authorNote": null,
+      "editorial": {
+        "reach": 1,
+        "reachRationale": "Niche: 39 stars, a solo maintainer (2 contributors), a 5-member Discord, zero HN stories, no product X account and no package-registry distribution. Release assets show about 1,100 downloads across the latest five, mostly the macOS arm64 binary.",
+        "polish": 2,
+        "depth": 2,
+        "feel": null,
+        "polishRationale": "User-filed issues show rough edges: jack-work reported on 2026-02-25 that it does not compile on Windows despite the homepage claim (#20, still open) and that j/k moved the cursor twice per keypress on their build (#21, which they closed as possibly local), and Asteroti found the docs site unreadable in light mode (#17). As of November 2026 every getchloe.sh/docs page returns 404, and nothing has been released since January.",
+        "depthRationale": "Has per-task Git worktrees or Jujutsu workspaces, a diff review popup, merge with agent-driven conflict resolution, and a four-column task board. Nothing is partial; it lacks automations, a hosted runtime, team features, agents that run other agents, and checkpoints.",
+        "feelRationale": null
+      },
+      "status": {
+        "lifecycle": "dormant",
+        "override": null,
+        "overrideReason": null,
+        "stage": "unknown"
+      },
+      "sourceCount": 25,
+      "research": {
+        "lastFullRefresh": "2026-11-29",
+        "lastMetricsRefresh": "2026-11-29",
+        "confidence": "medium"
+      }
+    },
+    {
       "slug": "claude-code",
       "name": "Claude Code",
       "tagline": "Work with Claude directly in your codebase.",
@@ -5315,6 +5517,281 @@
       }
     },
     {
+      "slug": "codewhale",
+      "name": "Codewhale",
+      "tagline": "The model can be anyone's. The agent should be yours.",
+      "valueProp": "A Rust terminal agent, formerly DeepSeek TUI, that runs its own loop on any of 50 provider routes or hands a thread to 24 other agent CLIs over ACP. Its Fleets run sub-agents in their own worktrees, including on SSH hosts you own.",
+      "website": "https://codewhale.net",
+      "repo": "codewhale-hq/Codewhale",
+      "docs": "https://github.com/codewhale-hq/Codewhale/tree/main/docs",
+      "changelog": "https://codewhale.net/en/changelog",
+      "license": "MIT",
+      "maker": {
+        "name": "Hunter Bown (codewhale-hq)",
+        "type": "indie",
+        "funding": null
+      },
+      "pricing": {
+        "model": "byo-subscription",
+        "notes": "FAQ: \"Codewhale is free and MIT licensed, and the terminal app needs no account. With your own API key you pay the provider directly; a model you run yourself needs no key.\" ChatGPT plan sign-in (preview) and xAI OAuth also work. Invite-only cloud computers draw on an account \"compute allowance\"; no prices are published."
+      },
+      "taxonomy": {
+        "interface": [
+          "tui",
+          "cli",
+          "web",
+          "desktop"
+        ],
+        "host": [
+          "local",
+          "remote",
+          "cloud"
+        ],
+        "surface": "terminal"
+      },
+      "features": {
+        "platforms": {
+          "macos": true,
+          "windows": true,
+          "linux": true,
+          "ios": false,
+          "android": "partial",
+          "web": true,
+          "cli": true,
+          "tui": true
+        },
+        "execution": {
+          "local": true,
+          "remoteOwn": true,
+          "cloudManaged": "partial",
+          "selfHostServer": true
+        },
+        "agents": {
+          "claudeCode": true,
+          "codex": true,
+          "geminiCli": false,
+          "copilotCli": true,
+          "opencode": true,
+          "cursorAgent": true,
+          "amp": true,
+          "pi": true,
+          "anyCli": true,
+          "builtIn": true
+        },
+        "isolation": {
+          "worktrees": true,
+          "containers": false,
+          "branchPerTask": true,
+          "diffReview": true,
+          "prCreation": false,
+          "mergeAssist": false,
+          "checkpoints": true
+        },
+        "orchestration": {
+          "parallelSessions": true,
+          "taskBoard": "partial",
+          "subagents": true,
+          "automations": true,
+          "notifications": true,
+          "crossAgentMessaging": "partial",
+          "voice": true
+        },
+        "collaboration": {
+          "multiUser": "partial",
+          "sharedSessions": "partial",
+          "teamBilling": false
+        },
+        "openness": {
+          "openSource": true,
+          "selfHostable": true,
+          "byoSubscription": true,
+          "telemetryOptOut": true,
+          "pluginSystem": "partial",
+          "apiOrMcp": true
+        }
+      },
+      "featureNotes": {
+        "platforms.macos": "CLI binaries plus a signed, notarized desktop .dmg (263.5 MB); codewhale.net/en/app lists the desktop app as still being completed.",
+        "platforms.windows": "CLI/TUI binaries for x64 and arm64 via winget, Scoop and npm. No desktop app on Windows yet (a 1.0 milestone per docs/ROADMAP.md) and no OS sandbox on Windows.",
+        "platforms.ios": "codewhale.net/en/app: \"Phone | Not public | The phone app is not available to the public yet.\"",
+        "platforms.android": "Only a preview arm64 CLI build for Termux; no Android app.",
+        "platforms.web": "`codewhale web` serves a local browser client on 127.0.0.1:7878 (loopback only); `app-server --mobile` adds a loopback phone-friendly page. The hosted \"Browser app\" is listed as \"Not open yet\".",
+        "platforms.tui": "Full-screen Ratatui interface; the default way to run Codewhale.",
+        "execution.remoteOwn": "Fleet SSH workers (`\"host\": {\"kind\":\"ssh\"}` runs codewhale on a host you control, docs/FLEET.md), Tailscale worker hosts (preview, docs/ENVIRONMENTS.md), and `app-server --http` with a bearer token on a non-loopback host.",
+        "execution.cloudManaged": "\"Cloud computer dispatch (preview)\" via `codewhale dispatch` (docs/CLOUD_DISPATCH.md). Cloud computers are invite-only per-account VMs and \"new sign-ins are closed until accounts open\" (docs/ACCOUNT.md); \"Conversations on one computer share that computer's files\".",
+        "execution.selfHostServer": "`codewhale app-server --http` runs the Runtime API server yourself; `codewhale serve --acp` and `codewhale serve --mcp` expose it to editors and MCP clients.",
+        "agents.claudeCode": "External ACP session through the `@agentclientprotocol/claude-agent-acp` adapter, which must be installed separately (docs/OTHER_AGENTS.md). External ACP sessions have no steering, compaction, forks, image input or per-turn model change, and Codewhale does not sandbox their tools.",
+        "agents.codex": "External ACP session through `@agentclientprotocol/codex-acp`, installed separately; same limits as other external ACP sessions.",
+        "agents.geminiCli": "Dropped from the agent registry on 2026-11-23 (commit message: \"registry has 24 rows after dropping Gemini CLI\"); docs point Google personal accounts to Antigravity CLI. docs/OTHER_AGENTS.md still mentions a Gemini CLI entry.",
+        "agents.anyCli": "`CODEWHALE_CUSTOM_ACP_AGENTS` takes a JSON array of commands (id, name, binary, args); the custom command must speak ACP.",
+        "agents.builtIn": "Its own Rust agent loop with 50 built-in provider routes in v0.10.4 (DeepSeek is the bundled default), local models via Ollama/vLLM/SGLang, and a `/model auto` router.",
+        "isolation.worktrees": "Per sub-agent on request, not per top-level session: `worktree: true` creates a fresh worktree under a sibling `.codewhale-worktrees/` directory (docs/SUBAGENTS.md); workflow `task()` accepts it too. The TUI worktree manager lists, creates, switches and compares worktrees.",
+        "isolation.containers": "OS sandboxing only (Seatbelt on macOS, bubblewrap on Linux). The Docker images run Codewhale itself, not one container per task.",
+        "isolation.branchPerTask": "Each sub-agent worktree gets an auto-named branch `codex/agent-<name>-<id>`, overridable with `worktree_branch`.",
+        "isolation.diffReview": "Inline patch diffs, `/diff` and `@diff` in the TUI; the desktop review panel has \"Mark this diff reviewed\" and \"Commit and history\"; the Runtime API returns turn diffs.",
+        "isolation.prCreation": "`codewhale review --pr N` and the GitHub Action/App post advisory reviews only and never approve, request changes or commit. docs/GITHUB_ACTION.md: \"Coding tasks that push a branch or open a PR remain part of the hosted agent\", which is invite-only and undocumented.",
+        "isolation.mergeAssist": "docs/SUBAGENTS.md: children \"leave pushing, merging and cleanup to the parent\"; the worktree manager has no merge action.",
+        "isolation.checkpoints": "`/undo`, `/undo select` and `/restore` roll back workspace snapshots (needs /trust or Full Access); Esc Esc rewinds the conversation only.",
+        "orchestration.parallelSessions": "Desktop: \"Several sessions work in the same folder, and the list shows which ones need you\"; the TUI `/fleet` workbar lists workers and agents; the web client has a thread rail.",
+        "orchestration.taskBoard": "`codewhale fleet run tasks.json --max-workers 4` works through a task file as a queue, and `fleet status` shows queued/running/completed counts; there is no board UI.",
+        "orchestration.subagents": "`agent` tool with general, explore, planner, reviewer, implement, test, advisor and custom roles; a durable Fleets ledger at `.codewhale/fleet.jsonl` with resume; Workflows; up to 64 live workers by default (128 max).",
+        "orchestration.automations": "Runtime API `/v1/automations` creates, runs, pauses and resumes scheduled recurring work; `codewhale exec` for CI; a GitHub review Action.",
+        "orchestration.notifications": "`[notifications]` config sends OSC 9, kitty, Ghostty or BEL alerts when the terminal is unfocused, for approval-needed, input-needed, turn-complete and sub-agent events; the desktop list shows \"Needs you\" badges.",
+        "orchestration.crossAgentMessaging": "Parent to child only: the `agent` tool's `message` action queues a note and `followup` wakes the child. A worker \"cannot read or write a parent's or a sibling's list\"; edit claims coordinate writes.",
+        "orchestration.voice": "`/voice` dictates into the composer through sox/arecord and a speech-to-text backend (docs/VOICE_INPUT.md).",
+        "collaboration.multiUser": "Personal accounts exist, but new sign-ins are closed and \"Sign-in is not available in every build yet\" (docs/ACCOUNT.md); no organization or team admin is documented.",
+        "collaboration.sharedSessions": "codewhale.net/en/app lists \"Shared conversations: Share a conversation with other people\" as an account feature; accounts are closed and joint steering is undocumented.",
+        "collaboration.teamBilling": "No pricing, organization billing or admin is documented.",
+        "openness.openSource": "MIT licence on the Rust engine, TUI and CLI. The desktop and shared web client may live in a separate `codewhale-app` repository whose visibility was not confirmed.",
+        "openness.selfHostable": "The terminal app needs no account and runs against local models; default telemetry can be turned off, leaving no Codewhale server in the path.",
+        "openness.byoSubscription": "Own API keys for 50 provider routes, ChatGPT plan sign-in via `codewhale auth chatgpt` (preview), xAI OAuth, or local models; Codewhale does not resell tokens.",
+        "openness.telemetryOptOut": "Anonymous aggregate counts are on by default and disclosed at first launch; `codewhale config set telemetry false` or `/settings` turns them off, and `telemetry_endpoint = \"\"` gives a dry run (docs/TELEMETRY.md: 3-month retention, no IP column).",
+        "openness.pluginSystem": "Partial: a real but experimental extension host. Extension points: a TypeScript extension host behind `[features] extension_host = true` runs reviewed plugin code (Node or Bun) that adds tools and slash commands but \"cannot provide an approval service, run a second agent loop or replace built-in tools or commands\"; a plugin `client.js` can register a `customize.plugins.detail` panel in the browser client; declarative plugin AI providers with OAuth. Skills, MCP, hooks and Claude Code plugins are agent-side and not counted. Documented in docs/EXTENSIONS.md, docs/PLUGINS.md and docs/PLUGIN_PROVIDERS.md, with examples/plugins/hello-extension.",
+        "openness.apiOrMcp": "Runtime API over HTTP/SSE (`codewhale app-server --http`, bearer auth), an ACP server (`codewhale serve --acp`), an MCP server (`codewhale serve --mcp`) and an MCP client."
+      },
+      "supportedAgents": [
+        "Codewhale (built-in)",
+        "Claude Agent",
+        "Codex",
+        "DeepSeek Harness",
+        "Antigravity",
+        "Cursor",
+        "Cline",
+        "Devin",
+        "OpenCode",
+        "Goose",
+        "Junie",
+        "Amp",
+        "Auggie CLI",
+        "Kimi Code",
+        "Mistral Vibe",
+        "Qoder",
+        "CodeBuddy",
+        "Grok",
+        "Qwen Code",
+        "GitHub Copilot CLI",
+        "Muse Code",
+        "MiniMax Code",
+        "DeepAgents",
+        "Factory Droid",
+        "Pi"
+      ],
+      "traction": {
+        "github": {
+          "repo": "codewhale-hq/Codewhale",
+          "description": "Open-source Rust coding agent for terminal, web, and desktop. Any model, multi-agent fleets, MCP & plugins, OS sandboxing, and session receipts.",
+          "homepage": "https://codewhale.net/",
+          "createdAt": "2026-01-19T18:21:01Z",
+          "pushedAt": "2026-11-29T16:01:08Z",
+          "archived": false,
+          "license": "MIT",
+          "topics": [
+            "agent-client-protocol",
+            "agent-orchestration",
+            "ai-agent",
+            "ai-coding",
+            "cli",
+            "coding-agent",
+            "deepseek",
+            "developer-tools",
+            "llm",
+            "local-llm",
+            "mcp",
+            "multi-agent",
+            "ollama",
+            "open-source",
+            "openai-compatible",
+            "rust",
+            "terminal",
+            "tui"
+          ],
+          "stars": 41220,
+          "forks": 3579,
+          "watchers": 157,
+          "openIssues": 79,
+          "contributors": 267,
+          "commits30d": 2287,
+          "commits90d": 7510,
+          "lastCommitAt": "2026-11-29T07:14:44Z",
+          "releases": {
+            "count90d": 7,
+            "latestTag": "v0.10.4",
+            "latestAt": "2026-11-23T22:52:50Z",
+            "assetDownloadsLast5": 114662
+          },
+          "fetchedAt": "2026-11-29T19:34:40.264Z"
+        },
+        "downloads": {
+          "npm": {
+            "codewhale": 18644
+          },
+          "pypi": {},
+          "crates": {
+            "codewhale-cli": 1064
+          },
+          "brewCask": null,
+          "brewFormula": null,
+          "fetchedAt": "2026-11-29T19:41:00.360Z"
+        },
+        "social": {
+          "x": null,
+          "discord": {
+            "invite": "37gfS3ksug",
+            "guild": "Codewhale",
+            "members": 75,
+            "online": 9,
+            "fetchedAt": "2026-11-29T19:41:14.013Z"
+          },
+          "hn": {
+            "query": "codewhale",
+            "stories": 4,
+            "top": {
+              "title": "Ask HN: What coding agents are you using?",
+              "points": 8,
+              "comments": 14,
+              "url": "https://news.ycombinator.com/item?id=48485669",
+              "at": "2026-06-11T02:44:58Z"
+            },
+            "fetchedAt": "2026-11-29T19:41:13.910Z"
+          },
+          "fetchedAt": "2026-11-29T19:41:14.013Z"
+        }
+      },
+      "activity": {
+        "lastCommitAt": "2026-11-29T07:14:44Z",
+        "commits30d": 2287,
+        "commits90d": 7510,
+        "lastReleaseAt": "2026-11-23T22:52:50Z",
+        "lastReleaseTag": "v0.10.4",
+        "releases90d": 7,
+        "lastChangelogAt": "2026-11-23",
+        "changelogCadence": "roughly every 1 to 4 weeks: 7 releases in 90 days (v0.10.0 Sep 22, v0.10.1 Oct 7, v0.10.2 Oct 22-24, v0.10.3 Nov 21, v0.10.4 Nov 23); the CHANGELOG Unreleased section is updated with nearly every PR, and 0.9.x shipped every few days"
+      },
+      "authorNote": null,
+      "editorial": {
+        "reach": 3,
+        "reachRationale": "Leaned on 18.6k npm downloads a month, 114,662 asset downloads across the last five releases, 267 contributors and recurring mentions in Hacker News DeepSeek threads and r/DeepSeek. Discounted the 41.2k stars and 19-language README; the Discord has 75 members and HN shows only 4 stories with no launch hit.",
+        "polish": 3,
+        "depth": 3,
+        "feel": 4,
+        "polishRationale": "Hacker News user james2doyle (2026-07-07) called it \"actually really slick\", and the terminal app is the released, signed and well-documented surface. Users also filed real bugs that were fixed within days: a TUI freeze lasting whole turns when a snapshot save overlapped a new turn (#7357, 2026-11-16) and API keys rejected on Windows Scoop builds (#7485, 2026-11-23). The desktop app is still being completed, the browser app and sign-in are closed, plugins are experimental, and 2,287 commits in 30 days means constant change.",
+        "depthRationale": "Has isolated workspaces (sub-agent worktrees with auto-named branches), diff review, automations, agents that run or message other agents, and checkpoints. Partial: a task board (a fleet task-file queue with no board UI), a hosted runtime (invite-only cloud computers) and team sessions (shared conversations behind closed accounts). Lacks a PR or merge flow.",
+        "feelRationale": "A native Rust binary with a Ratatui TUI; Hacker News user throwaway_95283 (2026-08-07) wrote of running it with \"50 agents, 200 MB of ram\". Against that, users reported a full-screen repaint flash on every window focus in VTE terminals (#7343, 2026-11-14) and the multi-minute turn freeze in #7357, both fixed in v0.10.3. The desktop app is webview-based and was not judged. Measured in a Linux Debian 12 Boat Sandbox (8 vCPU, 16 GB RAM) on 2026-11-29 (v0.10.4): 301 ms cold start, 39 ms new session, 8 ms session resume and 286 MB idle RSS, including a node extension host of about 70 MB."
+      },
+      "status": {
+        "lifecycle": "active",
+        "override": null,
+        "overrideReason": null,
+        "stage": "beta"
+      },
+      "sourceCount": 37,
+      "research": {
+        "lastFullRefresh": "2026-11-29",
+        "lastMetricsRefresh": "2026-11-29",
+        "confidence": "high"
+      }
+    },
+    {
       "slug": "codex",
       "name": "Codex",
       "tagline": "The same powerful coding agent, built into ChatGPT.",
@@ -5743,7 +6220,7 @@
       "slug": "conductor",
       "name": "Conductor",
       "tagline": "Run a team of coding agents in the cloud.",
-      "valueProp": "A closed-source Mac app, owned by Meta since November 2026, that runs Claude Code, Codex, Cursor and OpenCode side by side in local worktrees, with an iPhone app to steer them. Paid Conductor Cloud adds microVM sandboxes, shared multiplayer chats and cron or webhook Routines.",
+      "valueProp": "A closed-source Mac app that runs Claude Code, Codex, Cursor and OpenCode side by side in local worktrees, with an iPhone app to steer them. Meta bought it on 2026-11-04 and announced a wind-down, then reversed it on 2026-11-13, so paid Cloud sandboxes, multiplayer chats and Routines carry on.",
       "website": "https://www.conductor.build",
       "repo": null,
       "docs": "https://www.conductor.build/docs",
@@ -5940,6 +6417,228 @@
         "stage": "ga"
       },
       "sourceCount": 49,
+      "research": {
+        "lastFullRefresh": "2026-11-29",
+        "lastMetricsRefresh": "2026-11-29",
+        "confidence": "high"
+      }
+    },
+    {
+      "slug": "corgi",
+      "name": "Corgi",
+      "tagline": "A helpful {agent, terminal} multiplexer",
+      "valueProp": "A tmux-style TUI on Ghostty terminal emulation whose agent picker shows each Claude Code, Codex and Pi account with its plan usage and reset countdown. It imports live tmux, Herdr and cmux sessions and pastes images over plain SSH.",
+      "website": "https://corgi.computer",
+      "repo": "tals/corgi",
+      "docs": "https://github.com/tals/corgi/blob/main/docs/reference.md",
+      "changelog": null,
+      "license": "MIT",
+      "maker": {
+        "name": "Tal (GitHub tals, HN eiopa)",
+        "type": "indie",
+        "funding": null
+      },
+      "pricing": {
+        "model": "free",
+        "notes": "MIT-licensed and installed with a curl script; no paid tier, account or hosted service is mentioned on the site, README or docs as of 2026-11-29. Model-backed helpers (activity summaries, worktree briefs, the Corgi prompt) spend usage on your own provider logins."
+      },
+      "taxonomy": {
+        "interface": [
+          "tui",
+          "cli"
+        ],
+        "host": [
+          "local",
+          "remote"
+        ],
+        "surface": "terminal"
+      },
+      "features": {
+        "platforms": {
+          "macos": true,
+          "windows": false,
+          "linux": true,
+          "ios": false,
+          "android": false,
+          "web": false,
+          "cli": true,
+          "tui": true
+        },
+        "execution": {
+          "local": true,
+          "remoteOwn": true,
+          "cloudManaged": false,
+          "selfHostServer": true
+        },
+        "agents": {
+          "claudeCode": true,
+          "codex": true,
+          "geminiCli": false,
+          "copilotCli": false,
+          "opencode": true,
+          "cursorAgent": false,
+          "amp": false,
+          "pi": true,
+          "anyCli": true,
+          "builtIn": "partial"
+        },
+        "isolation": {
+          "worktrees": true,
+          "containers": false,
+          "branchPerTask": "partial",
+          "diffReview": true,
+          "prCreation": false,
+          "mergeAssist": false,
+          "checkpoints": false
+        },
+        "orchestration": {
+          "parallelSessions": true,
+          "taskBoard": false,
+          "subagents": "partial",
+          "automations": false,
+          "notifications": true,
+          "crossAgentMessaging": true,
+          "voice": false
+        },
+        "collaboration": {
+          "multiUser": false,
+          "sharedSessions": "partial",
+          "teamBilling": false
+        },
+        "openness": {
+          "openSource": true,
+          "selfHostable": true,
+          "byoSubscription": true,
+          "telemetryOptOut": false,
+          "pluginSystem": "partial",
+          "apiOrMcp": true
+        }
+      },
+      "featureNotes": {
+        "platforms.macos": "Apple Silicon only. install.sh accepts Darwin arm64 and exits with \"Corgi supports macOS arm64 and Linux amd64 and arm64\" on Intel Macs. Release builds are codesigned and notarized (docs/releases.md).",
+        "platforms.windows": "No native build; install.sh rejects Windows. The maker says on HN (2026-10-24) it works through WSL2, and a native Windows request (issue #197, 2026-11-22) is open.",
+        "platforms.linux": "amd64 and arm64 builds from the same installer and signed stable channel.",
+        "platforms.web": "No web client. The interactive demo on corgi.computer is a site animation, not a way to reach a runtime.",
+        "platforms.cli": "`corgi` CLI drives the running session: workspace, tab, pane, message, history, grep, resume, launcher, account, usage, machine, headless and rpc commands, most with `--json`.",
+        "platforms.tui": "The product is a TUI that runs inside your terminal with a persistent daemon behind it (detach with the prefix menu, reattach with `corgi`). Image paste and some graphics need Ghostty 1.4 or Kitty-protocol terminals.",
+        "execution.local": "A per-user daemon keeps panes and agents running after the viewer detaches; crash and reboot recovery restores agents asleep and resumes them on focus.",
+        "execution.remoteOwn": "`corgi machine add HOST` installs and updates Corgi on an SSH host and lists its workspaces in the same sidebar; `corgi --machine HOST` targets it, and `ssh -t host corgi` also works with the runtime persisting there.",
+        "execution.cloudManaged": "docs/remote.md: \"There is no Corgi network listener, account service or hosted relay.\"",
+        "execution.selfHostServer": "Each machine runs its own Corgi daemon and the viewer reaches remote ones over your SSH; nothing vendor-hosted sits in the path.",
+        "agents.claudeCode": "Hooks installed automatically: status, activity summaries, subagents, context and rate limits, rename and fork, crash resume and multiple accounts (README agent table).",
+        "agents.codex": "Hooks (trusted once in `/hooks`) and the Codex app server: full README feature row, plus optional auto-retry of turns that fail on model capacity.",
+        "agents.geminiCli": "Not a Corgi provider; it runs as a plain terminal or saved custom command with no status. Gemini CLI is named only for pipe-output trimming in `corgi pane read`.",
+        "agents.copilotCli": "Not a Corgi provider; runs only as a plain terminal or saved command without status.",
+        "agents.opencode": "Supported with no setup through its service API: status, summaries, subagents, usage, rename and fork, resume (README, docs/opencode.md).",
+        "agents.cursorAgent": "Not a Corgi provider; runs only as a plain terminal or saved command without status.",
+        "agents.amp": "Not mentioned anywhere in the docs or README.",
+        "agents.pi": "Supported through a Corgi extension installed into Pi; Oh My Pi (omp) gets the same extension.",
+        "agents.anyCli": "Any program runs in a pane, and up to six saved custom launch commands sit in the picker. `corgi claim PROVIDER` lets an SSH, container or Slurm wrapper mark a pane so the provider screen watcher applies.",
+        "agents.builtIn": "The Corgi prompt (prefix Space) is its own chat with MEMORY.md and daily-log memory and a `corgi` tool that drives the app, but its model loop is a headless session of your Claude Code, Codex or Pi rather than a Corgi agent.",
+        "isolation.worktrees": "Press `w` in the agent picker to choose or create a worktree (default folder `$PROJECT_ROOT/.worktrees/$NAME`), created when the agent launches. An overview shows ahead/behind, \"Included in main\", changed files and model-written briefs, and holding Backspace removes one with `git worktree remove --force`.",
+        "isolation.containers": "Corgi provisions no containers or sandboxes; `corgi claim` only identifies agents you start inside your own container or SSH wrapper.",
+        "isolation.branchPerTask": "Creating a worktree creates the branch you type, from a base you pick; there is no automatic branch per task.",
+        "isolation.diffReview": "Review panel (prefix e) shows commits and uncommitted changes by hunk with search; selected lines take a note that pastes into the agent, and \"Review changes\" on a worktree starts a Reviewer agent there. It reads Git without changing it.",
+        "isolation.prCreation": "No PR command or button. The workspace shows unpushed commits with a click-to-push button; opening a PR is left to the agent.",
+        "isolation.mergeAssist": "No merge flow. The worktree overview only reports whether a branch is already \"Included in main\" by ancestry.",
+        "isolation.checkpoints": "`corgi checkpoint` saves recovery state for the daemon (layout, sessions, output), not a rollback point for files or conversations.",
+        "orchestration.parallelSessions": "Core workflow: many agents in tabs and panes across workspaces with working, needs input, unread and tool-count indicators, an activity feed, starred agents and F1 / prefix f jump to attention.",
+        "orchestration.taskBoard": "No board. Hover cards show each agent's reported checklist, but there is no task list of its own.",
+        "orchestration.subagents": "Corgi shows provider-native subagents as children of an agent, and `corgi --skill` teaches agents to open panes with `--command codex`, start headless agents and message or read them. There is no parent and child tracking or wait for agents Corgi itself starts.",
+        "orchestration.automations": "No scheduler, triggers or hooks. Codex capacity auto-retry is the only automatic action; docs say idle-workspace parking \"belongs in a script or trick\", and the Tricks system is an open PR.",
+        "orchestration.notifications": "Needs-input and completion sounds, attention indicators and a jump key; plain SSH falls back to the terminal bell. No OS or phone push is documented.",
+        "orchestration.crossAgentMessaging": "`corgi message ID` delivers a prompt through the provider's own channel where one exists (Claude session inbox, Codex app server, Pi/OMP extension) or types it; `corgi pane read` returns another pane's output.",
+        "orchestration.voice": "No voice input. A contributor moved dictation to a separate tool, rhuss/corgi-voice (issue #190).",
+        "collaboration.multiUser": "No accounts or users; access is whoever can reach the daemon socket or SSH in.",
+        "collaboration.sharedSessions": "Several viewers can attach to one runtime, each with its own selection, and `corgi focus --viewer` targets one. Same user only, with no roles or invitations.",
+        "collaboration.teamBilling": "Nothing is billed.",
+        "openness.openSource": "MIT; notification sounds come from herdr under Apache-2.0.",
+        "openness.selfHostable": "Everything runs on your machines and SSH hosts; no Corgi service is required.",
+        "openness.byoSubscription": "Agents run on your own provider logins. Multiple accounts per provider are separate CLAUDE_CONFIG_DIR or CODEX_HOME folders, and Omarchy accounts are recognised.",
+        "openness.telemetryOptOut": "Release builds report daemon and viewer crashes to Sentry (src/crash.ts, HACKING.md) with no documented switch to turn it off. The local timing recorder (src/telemetry.ts) is opt-in and never uploads.",
+        "openness.pluginSystem": "partial: the CLI, `corgi rpc` JSON control protocol, `corgi watch --json` event stream and saved launcher commands drive the app from outside, but no third-party code loads into Corgi yet. The Tricks system for JavaScript UI extensions is an open, unmerged PR (#74, 2026-10-31); `corgi --skill` only teaches agents to use the CLI. Documented in docs/reference.md (\"Script Corgi\"), assets/help.txt and assets/corgi-skill.md.",
+        "openness.apiOrMcp": "Local CLI and JSON RPC over the daemon socket (`corgi rpc`, `watch --json`, `usage --json`, headless start/send/events). No MCP server."
+      },
+      "supportedAgents": [
+        "Claude Code",
+        "Codex",
+        "Pi",
+        "OpenCode",
+        "Oh My Pi"
+      ],
+      "traction": {
+        "github": {
+          "repo": "tals/corgi",
+          "description": "Happy helper for your terminal",
+          "homepage": "https://corgi.computer",
+          "createdAt": "2026-09-20T05:38:08Z",
+          "pushedAt": "2026-11-29T19:17:06Z",
+          "archived": false,
+          "license": "MIT",
+          "topics": [],
+          "stars": 214,
+          "forks": 17,
+          "watchers": 1,
+          "openIssues": 45,
+          "contributors": 6,
+          "commits30d": 154,
+          "commits90d": 819,
+          "lastCommitAt": "2026-11-28T20:13:47Z",
+          "releases": {
+            "count90d": 0,
+            "latestTag": null,
+            "latestAt": null,
+            "assetDownloadsLast5": null
+          },
+          "fetchedAt": "2026-11-29T19:35:06.621Z"
+        },
+        "downloads": null,
+        "social": {
+          "x": null,
+          "discord": null,
+          "hn": {
+            "query": "corgi multiplexer",
+            "stories": 1,
+            "top": {
+              "title": "Show HN: Corgi, a helpful {agent, terminal} multiplexer",
+              "points": 142,
+              "comments": 48,
+              "url": "https://news.ycombinator.com/item?id=50214373",
+              "at": "2026-10-23T19:46:38Z"
+            },
+            "fetchedAt": "2026-11-29T19:38:41.293Z"
+          },
+          "fetchedAt": "2026-11-29T19:38:41.293Z"
+        }
+      },
+      "activity": {
+        "lastCommitAt": "2026-11-28T20:13:47Z",
+        "commits30d": 154,
+        "commits90d": 819,
+        "lastReleaseAt": null,
+        "lastReleaseTag": null,
+        "releases90d": 0,
+        "lastChangelogAt": "2026-11-25",
+        "changelogCadence": "about weekly: 6 signed stable-channel git tags from 20261031T214836Z to 20261125T222541Z, with no GitHub Releases or written changelog"
+      },
+      "authorNote": null,
+      "editorial": {
+        "reach": 2,
+        "reachRationale": "One Show HN on 2026-10-23 with 142 points and 48 comments, reposted by HN mirror accounts on X, Bluesky and Mastodon, and no other HN stories. The repo has 214 stars, 17 forks and 6 contributors after ten weeks, and about 15 outside users have filed issues or PRs. There are no package registry listings, X account or Discord to count downloads or community.",
+        "polish": 3,
+        "depth": 2,
+        "feel": 4,
+        "polishRationale": "Builds are codesigned and notarized, ship on signed stable and test channels with rollback, and the docs are long and consistent, in five languages. On HN (2026-10-24) pokpokpok said they had used it for a month as a cmux replacement \"with good simple design\", and antouank called it \"more polished/modern than herdr\" but found theme adaptation clunky. Early reports were real bugs, each closed within days: perweij filed flicker, an image covering text and dead arrow keys (2026-10-24 and 25), boydnick an update that left the daemon unable to start and lost agent processes (2026-10-29), and Maplesoup agent discovery that filled a disk with 948 GB of partial downloads (2026-11-09).",
+        "depthRationale": "Has worktree creation and removal from the launcher, a review panel with line notes sent back to the agent, and cross-agent messaging and reading through the CLI. Shared sessions are partial: several viewers attach to one runtime as the same user. It lacks a PR or merge flow, a task board, automations, hosted runs and checkpoints. Judged from docs and source.",
+        "feelRationale": "Measured in a Linux Debian 12 Boat Sandbox (8 vCPU, 16 GB RAM) on 2026-11-29: a new tab took 15.5 ms, a new workspace 14 ms and a tab switch 9.5 ms, near the timing harness floor. Cold start with a full restore of tabs and scrollback took 555 ms. Idle RSS was 209 MB for Corgi itself, or about 490 MB with the two codex app-server processes it starts on its own. HN users reported repaint and flicker bugs in October 2026 that were fixed within days."
+      },
+      "status": {
+        "lifecycle": "active",
+        "override": null,
+        "overrideReason": null,
+        "stage": "ga"
+      },
+      "sourceCount": 26,
       "research": {
         "lastFullRefresh": "2026-11-29",
         "lastMetricsRefresh": "2026-11-29",
@@ -7263,7 +7962,7 @@
         "feel": 3,
         "polishRationale": "A Hacker News commenter in June 2026 called it 'going in a great direction but somewhat new and buggy still'. User-filed GitHub issues report crashes on wake from sleep (#2703), an app that would not start after v1.2.10 (#3405, fixed in three days) and, in November 2026, a remote workspace server that re-read untracked files in a loop until it used 58 GB of memory and 1.6 TB of transfer (#3442, open). Most reports are fixed within days, which supports solid but not refined.",
         "depthRationale": "Has a worktree per task, a diff panel, PR and merge flows for GitHub and GitLab, and cron automations that run on your own machines. The task board is partial: a task list fed by thirteen issue trackers with no columns. It lacks a hosted runtime, team sessions, agents that run other agents and checkpoints.",
-        "feelRationale": "User-filed GitHub issues report lag tied to specific setups rather than steady slowness: a May 2026 regression stalled interactions for seconds and was fixed in two days (#2196), a background git fetch made typing laggy on a 10 GB Windows monorepo (#3394, open), and remote SSH terminals lagged on high-latency links (#3408, fixed in v1.2.11; #3426, open). On local projects it feels like a typical Electron app."
+        "feelRationale": "User-filed GitHub issues report lag tied to specific setups rather than steady slowness: a May 2026 regression stalled interactions for seconds and was fixed in two days (#2196), a background git fetch made typing laggy on a 10 GB Windows monorepo (#3394, open), and remote SSH terminals lagged on high-latency links (#3408, fixed in v1.2.11; #3426, open). On local projects it feels like a typical Electron app. Measured in a Linux Debian 12 Boat Sandbox (8 vCPU, 16 GB RAM, no GPU, software rendering on Mesa llvmpipe) on 2026-11-29 (v1.2.13): 4605 ms cold start behind a splash screen, 642 ms to create a task with a worktree, 187 ms median task switch, 15 to 36 ms terminal keystroke echo and 3654 MB idle RSS across 22 processes."
       },
       "status": {
         "lifecycle": "active",
@@ -7272,6 +7971,208 @@
         "stage": "ga"
       },
       "sourceCount": 48,
+      "research": {
+        "lastFullRefresh": "2026-11-29",
+        "lastMetricsRefresh": "2026-11-29",
+        "confidence": "high"
+      }
+    },
+    {
+      "slug": "exponential",
+      "name": "Exponential",
+      "tagline": "Your team's apps, built by asking",
+      "valueProp": "Start coding sessions from an issue board on your own machines. Linked issues move as stacked PRs open and land, and teammates can answer plans and questions from the same encrypted chat.",
+      "website": "https://exponential.at",
+      "repo": "Niach/exponential",
+      "docs": "https://exponential.at/docs/",
+      "changelog": "https://github.com/Niach/exponential/releases",
+      "license": "Apache-2.0",
+      "maker": {
+        "name": "Dennis Strahhuber",
+        "type": "indie",
+        "funding": null
+      },
+      "pricing": {
+        "model": "freemium",
+        "notes": "Hosted service is free for three seats; Team is €12 per seat per month billed yearly. Self-hosting has no seat cap. Agents use your own subscriptions."
+      },
+      "taxonomy": {
+        "interface": [
+          "desktop",
+          "web",
+          "mobile",
+          "cli"
+        ],
+        "host": [
+          "local",
+          "remote"
+        ],
+        "surface": "kanban"
+      },
+      "features": {
+        "platforms": {
+          "macos": true,
+          "windows": true,
+          "linux": true,
+          "ios": true,
+          "android": true,
+          "web": true,
+          "cli": true,
+          "tui": false
+        },
+        "execution": {
+          "local": true,
+          "remoteOwn": true,
+          "cloudManaged": false,
+          "selfHostServer": true
+        },
+        "agents": {
+          "claudeCode": true,
+          "codex": true,
+          "geminiCli": false,
+          "copilotCli": false,
+          "opencode": false,
+          "cursorAgent": false,
+          "amp": false,
+          "pi": false,
+          "anyCli": false,
+          "builtIn": false
+        },
+        "isolation": {
+          "worktrees": true,
+          "containers": false,
+          "branchPerTask": true,
+          "diffReview": true,
+          "prCreation": true,
+          "mergeAssist": true,
+          "checkpoints": null
+        },
+        "orchestration": {
+          "parallelSessions": true,
+          "taskBoard": true,
+          "subagents": true,
+          "automations": true,
+          "notifications": true,
+          "crossAgentMessaging": true,
+          "voice": "partial"
+        },
+        "collaboration": {
+          "multiUser": true,
+          "sharedSessions": true,
+          "teamBilling": true
+        },
+        "openness": {
+          "openSource": true,
+          "selfHostable": true,
+          "byoSubscription": true,
+          "telemetryOptOut": null,
+          "pluginSystem": "partial",
+          "apiOrMcp": true
+        }
+      },
+      "featureNotes": {
+        "platforms.macos": "The packaged macOS client requires Apple Silicon and macOS 13 or later.",
+        "platforms.cli": "The released exponential binary runs one-shot sessions and acts as a headless device daemon on Linux and Apple Silicon macOS.",
+        "execution.remoteOwn": "Register a desktop or headless device and select it as the execution machine from another client.",
+        "execution.cloudManaged": "The hosted plan runs the issue tracker and sync, not the agents. CI runners also run on your devices.",
+        "agents.pi": "The Sessions docs and released coding provider list name Claude Code and Codex only. No released Pi session mode was found.",
+        "agents.builtIn": "The Assistant delegates to Claude Code or Codex. The eagent local model adapter is off by default and its generator is not in the tree.",
+        "isolation.worktrees": "Repo-backed sessions get a fresh branch and worktree. Several issues may share one session and branch.",
+        "isolation.diffReview": "Desktop Source Control displays diffs, and pull request review has an in-app diff viewer.",
+        "isolation.mergeAssist": "A merge train batches green PRs and can resolve generated files. Child PRs can land as a stack.",
+        "orchestration.subagents": "A root session delegates to child sessions with separate branches and devices; child PRs stack on the parent.",
+        "orchestration.crossAgentMessaging": "Group chats can contain multiple people and agents; team agents can hand off work into child sessions.",
+        "orchestration.notifications": "Needs you queues questions, plans and ready PRs. Hosted accounts get mobile push; stock self-hosted mobile clients do not.",
+        "orchestration.voice": "Push-to-talk and Assistant calls are in beta, with speech on your desktop and English and German documented.",
+        "collaboration.sharedSessions": "Team clients can watch sessions and answer questions or approve plans; an individual member’s direct chat with a team agent is private.",
+        "openness.selfHostable": "Docker Compose includes the app and steer relay; use your own S3-compatible storage. Store-app mobile push remains cloud-only.",
+        "openness.pluginSystem": "The MCP API can start sessions, submit results and emit events; team Apps can add user-built views. The genUI host plugin guide is for developers building their own renderer host, not a third-party loader for Exponential’s session UI.",
+        "openness.apiOrMcp": "The Exponential MCP server lets outside clients control issues and coding sessions. This does not make those clients runnable providers."
+      },
+      "supportedAgents": [
+        "Claude Code",
+        "Codex"
+      ],
+      "traction": {
+        "github": {
+          "repo": "Niach/exponential",
+          "description": "Development platform where agents do the work and your team steers it, plus Exponential Desktop (a custom Linux desktop where agents get a screen) and genUI (a native UI framework for five platforms)",
+          "homepage": "https://exponential.at/?ref=github",
+          "createdAt": "2026-03-03T23:05:05Z",
+          "pushedAt": "2026-11-29T19:14:27Z",
+          "archived": false,
+          "license": "Apache-2.0",
+          "topics": [],
+          "stars": 20,
+          "forks": 1,
+          "watchers": 0,
+          "openIssues": 2,
+          "contributors": 4,
+          "commits30d": 1993,
+          "commits90d": 2747,
+          "lastCommitAt": "2026-11-29T18:27:00Z",
+          "releases": {
+            "count90d": 100,
+            "latestTag": "eui-v0.22.0",
+            "latestAt": "2026-11-29T14:52:35Z",
+            "assetDownloadsLast5": 88
+          },
+          "fetchedAt": "2026-11-29T19:34:30.756Z"
+        },
+        "downloads": {
+          "npm": {},
+          "pypi": {},
+          "crates": {},
+          "brewCask": null,
+          "brewFormula": null,
+          "fetchedAt": "2026-11-29T19:35:20.467Z"
+        },
+        "social": {
+          "x": null,
+          "discord": null,
+          "hn": {
+            "query": "exponential.at",
+            "stories": 1,
+            "top": {
+              "title": "Ask HN: Do you feel like the world we live in is increasingly speculative?",
+              "points": 22,
+              "comments": 12,
+              "url": "https://news.ycombinator.com/item?id=26825861",
+              "at": "2021-04-15T20:40:25Z"
+            },
+            "fetchedAt": "2026-11-29T19:37:12.876Z"
+          },
+          "fetchedAt": "2026-11-29T19:37:12.876Z"
+        }
+      },
+      "activity": {
+        "lastCommitAt": "2026-11-29T18:27:00Z",
+        "commits30d": 1993,
+        "commits90d": 2747,
+        "lastReleaseAt": "2026-11-29T14:52:35Z",
+        "lastReleaseTag": "eui-v0.22.0",
+        "releases90d": 100,
+        "lastChangelogAt": "2026-11-29",
+        "changelogCadence": "daily"
+      },
+      "authorNote": null,
+      "editorial": {
+        "reach": 1,
+        "reachRationale": "The repository had twenty stars and the US iOS listing had two ratings. GitHub aggregates downloads from several components, including the UI SDK, so it does not show how many people use the coding platform.",
+        "polish": 3,
+        "depth": 4,
+        "feel": null,
+        "polishRationale": "A US App Store reviewer (RobDandET, “Great for team coordination”) reports using the GitHub-linked project and team workflow. The evidence covers iOS only, and self-hosted mobile clients lose push notifications.",
+        "depthRationale": "Issue boards feed worktree sessions and child agents. The app adds diffs, a stacked PR and merge flow, shared team sessions, and scheduled or event-triggered agents. The agent runtime stays on your hardware; no session checkpoints were verified.",
+        "feelRationale": "The desktop client uses Rust and gpui, but the App Store reviews discuss coordination or general satisfaction, not input latency or session switching."
+      },
+      "status": {
+        "lifecycle": "active",
+        "override": null,
+        "overrideReason": null,
+        "stage": "ga"
+      },
+      "sourceCount": 18,
       "research": {
         "lastFullRefresh": "2026-11-29",
         "lastMetricsRefresh": "2026-11-29",
@@ -9444,6 +10345,209 @@
       "sourceCount": 65,
       "research": {
         "lastFullRefresh": "2026-11-04",
+        "lastMetricsRefresh": "2026-11-29",
+        "confidence": "high"
+      }
+    },
+    {
+      "slug": "hub",
+      "name": "Hub",
+      "tagline": "Run 100 Claude Code or Codex sessions like 5",
+      "valueProp": "Give one coordinator a task from the browser or Telegram. It starts short-lived executors in worktrees, and the same queue brings their questions back as answerable cards.",
+      "website": "https://usehub.dev",
+      "repo": "icons8/hub",
+      "docs": "https://github.com/icons8/hub#quick-start",
+      "changelog": "https://github.com/icons8/hub/blob/main/CHANGES.md",
+      "license": "Apache-2.0",
+      "maker": {
+        "name": "Icons8",
+        "type": "indie",
+        "funding": null
+      },
+      "pricing": {
+        "model": "byo-subscription",
+        "notes": "Apache-licensed Hub runs on your machine or server with your Claude or Codex account. Telegram, voice providers and your own VM are optional."
+      },
+      "taxonomy": {
+        "interface": [
+          "web",
+          "mobile",
+          "cli"
+        ],
+        "host": [
+          "local",
+          "remote"
+        ],
+        "surface": "chat"
+      },
+      "features": {
+        "platforms": {
+          "macos": false,
+          "windows": false,
+          "linux": false,
+          "ios": false,
+          "android": false,
+          "web": true,
+          "cli": true,
+          "tui": false
+        },
+        "execution": {
+          "local": true,
+          "remoteOwn": true,
+          "cloudManaged": false,
+          "selfHostServer": true
+        },
+        "agents": {
+          "claudeCode": true,
+          "codex": true,
+          "geminiCli": false,
+          "copilotCli": false,
+          "opencode": false,
+          "cursorAgent": false,
+          "amp": false,
+          "pi": false,
+          "anyCli": false,
+          "builtIn": false
+        },
+        "isolation": {
+          "worktrees": true,
+          "containers": false,
+          "branchPerTask": true,
+          "diffReview": false,
+          "prCreation": false,
+          "mergeAssist": false,
+          "checkpoints": "partial"
+        },
+        "orchestration": {
+          "parallelSessions": true,
+          "taskBoard": true,
+          "subagents": true,
+          "automations": true,
+          "notifications": true,
+          "crossAgentMessaging": true,
+          "voice": true
+        },
+        "collaboration": {
+          "multiUser": false,
+          "sharedSessions": false,
+          "teamBilling": false
+        },
+        "openness": {
+          "openSource": true,
+          "selfHostable": true,
+          "byoSubscription": true,
+          "telemetryOptOut": null,
+          "pluginSystem": true,
+          "apiOrMcp": true
+        }
+      },
+      "featureNotes": {
+        "platforms.macos": "The macOS .app is an ad hoc-signed launcher that starts the local service and opens the page in the default browser, not a native GUI client.",
+        "platforms.windows": "Windows has an installer and scheduled service, but the interface is the browser page, not a separate Windows GUI client.",
+        "platforms.linux": "Linux has a systemd user service and browser UI, not a separate desktop client.",
+        "platforms.ios": "Use Telegram or the mobile web app. There is no first-party iOS app.",
+        "platforms.android": "Use Telegram or the mobile web app. There is no first-party Android app.",
+        "platforms.cli": "The hub CLI can create and queue tasks, send messages, inspect state and manage the service.",
+        "execution.remoteOwn": "Install the service on your own VM and open it over a private network or tunnel; Telegram is optional.",
+        "agents.claudeCode": "One engine is configured per Hub instance, including its coordinator and executors.",
+        "agents.codex": "Run a second instance to use both engines. A conversation cannot move between engines.",
+        "isolation.worktrees": "Short-lived executors get managed task worktrees; permanent agents keep their own areas.",
+        "isolation.branchPerTask": "The worktree code creates task/<name> branches for new executors.",
+        "isolation.diffReview": "The file browser and agent-side Git commands do not provide a dedicated in-app diff review flow.",
+        "isolation.checkpoints": "Full Hub export/import can restore settings, tasks and conversations, but it does not capture unpushed worktree changes or offer a per-task rewind.",
+        "orchestration.taskBoard": "The page exposes the executor queue, and Now groups sessions by waiting, answered and working.",
+        "orchestration.notifications": "Questions arrive on the web page or as replyable Telegram cards on a paired bot.",
+        "orchestration.crossAgentMessaging": "Sessions can message other sessions; optional encrypted Hub linking reaches agents on other instances.",
+        "orchestration.voice": "Voice input is optional and can be configured with local transcription.",
+        "collaboration.multiUser": "Each Hub has one operator. Deputies can answer selected questions through their own separately linked Hubs.",
+        "openness.selfHostable": "Browser and CLI work without a vendor account or relay. Use a private network on mobile and optionally run the Hub-to-Hub relay yourself; Telegram still uses Telegram.",
+        "openness.pluginSystem": "Third-party code extends Hub itself. EXTENDING.md documents git-installable modules with declared rights, including task.admit, queue.pause, custom CLI commands and page tabs.",
+        "openness.apiOrMcp": "EXTENDING.md documents web API snapshots and session/answer endpoints as well as the separate module API."
+      },
+      "supportedAgents": [
+        "Claude Code",
+        "Codex"
+      ],
+      "traction": {
+        "github": {
+          "repo": "icons8/hub",
+          "description": "Hub: run 100 Claude Code or Codex sessions like 5",
+          "homepage": "https://usehub.dev/",
+          "createdAt": "2026-11-19T01:30:23Z",
+          "pushedAt": "2026-11-29T07:09:03Z",
+          "archived": false,
+          "license": "Apache-2.0",
+          "topics": [
+            "ai-agents",
+            "claude-code",
+            "codex"
+          ],
+          "stars": 76,
+          "forks": 10,
+          "watchers": 0,
+          "openIssues": 1,
+          "contributors": 1,
+          "commits30d": 10,
+          "commits90d": 10,
+          "lastCommitAt": "2026-11-29T07:04:25Z",
+          "releases": {
+            "count90d": 6,
+            "latestTag": "v1.11.0",
+            "latestAt": "2026-11-29T07:08:59Z",
+            "assetDownloadsLast5": 229
+          },
+          "fetchedAt": "2026-11-29T19:34:30.222Z"
+        },
+        "downloads": {
+          "npm": {},
+          "pypi": {},
+          "crates": {},
+          "brewCask": null,
+          "brewFormula": null,
+          "fetchedAt": "2026-11-29T19:35:20.461Z"
+        },
+        "social": {
+          "x": null,
+          "discord": null,
+          "hn": {
+            "query": "usehub.dev",
+            "stories": 0,
+            "top": null,
+            "fetchedAt": "2026-11-29T19:37:12.897Z"
+          },
+          "fetchedAt": "2026-11-29T19:37:12.897Z"
+        }
+      },
+      "activity": {
+        "lastCommitAt": "2026-11-29T07:04:25Z",
+        "commits30d": 10,
+        "commits90d": 10,
+        "lastReleaseAt": "2026-11-29T07:08:59Z",
+        "lastReleaseTag": "v1.11.0",
+        "releases90d": 6,
+        "lastChangelogAt": "2026-11-29",
+        "changelogCadence": "daily"
+      },
+      "authorNote": null,
+      "editorial": {
+        "reach": 1,
+        "reachRationale": "The public repository had 76 stars and the collector counted 229 downloads across five releases. These counts include release artifacts and updates, not distinct users; the usehub.dev query returned no HN stories.",
+        "polish": 2,
+        "depth": 2,
+        "feel": null,
+        "polishRationale": "A user of the macOS app reported losing a marked choice when replying to a multi-question card from the message field (#4). The project marks the product experimental and the macOS launcher is signed ad hoc.",
+        "depthRationale": "The coordinator delegates to worktree executors and exposes an executor queue, recurring jobs and inter-agent messages. Whole-Hub backups cover conversations but not unpushed worktree changes. No dedicated diff, PR or merge flow, hosted runtime, or shared agent session.",
+        "feelRationale": "The user report concerns lost choices, not interface speed. A 2026-11-29 Boat Sandbox run measured only the web shell start (1479 ms to HTTP 200, 422 MB idle RSS), because every session waited on a claude.ai login."
+      },
+      "status": {
+        "lifecycle": "active",
+        "override": null,
+        "overrideReason": null,
+        "stage": "alpha"
+      },
+      "sourceCount": 10,
+      "research": {
+        "lastFullRefresh": "2026-11-29",
         "lastMetricsRefresh": "2026-11-29",
         "confidence": "high"
       }
@@ -14407,6 +15511,240 @@
       }
     },
     {
+      "slug": "openrig",
+      "name": "OpenRig",
+      "tagline": "Talk to one agent. Build with a whole team.",
+      "valueProp": "Define agent teams in YAML with named seats, reporting lines and a shared task queue. A fresh session can inherit a seat without changing its role, address or open work.",
+      "website": "https://openrig.dev",
+      "repo": "mvschwarz/openrig",
+      "docs": "https://openrig.dev/docs",
+      "changelog": "https://openrig.dev/whats-new",
+      "license": "Apache-2.0",
+      "maker": {
+        "name": "Mike Schwarz",
+        "type": "indie",
+        "funding": null
+      },
+      "pricing": {
+        "model": "byo-subscription",
+        "notes": "Free Apache-licensed local daemon with no OpenRig account. Use your own Claude, Codex or Pi model credentials; optional integrations can have separate costs."
+      },
+      "taxonomy": {
+        "interface": [
+          "cli",
+          "tui",
+          "web",
+          "ide-extension"
+        ],
+        "host": [
+          "local",
+          "remote"
+        ],
+        "surface": "terminal"
+      },
+      "features": {
+        "platforms": {
+          "macos": true,
+          "windows": false,
+          "linux": true,
+          "ios": false,
+          "android": false,
+          "web": "partial",
+          "cli": true,
+          "tui": true
+        },
+        "execution": {
+          "local": true,
+          "remoteOwn": true,
+          "cloudManaged": false,
+          "selfHostServer": true
+        },
+        "agents": {
+          "claudeCode": true,
+          "codex": true,
+          "geminiCli": null,
+          "copilotCli": false,
+          "opencode": false,
+          "cursorAgent": "partial",
+          "amp": null,
+          "pi": true,
+          "anyCli": "partial",
+          "builtIn": false
+        },
+        "isolation": {
+          "worktrees": false,
+          "containers": false,
+          "branchPerTask": false,
+          "diffReview": "partial",
+          "prCreation": false,
+          "mergeAssist": false,
+          "checkpoints": true
+        },
+        "orchestration": {
+          "parallelSessions": true,
+          "taskBoard": true,
+          "subagents": true,
+          "automations": true,
+          "notifications": true,
+          "crossAgentMessaging": true,
+          "voice": false
+        },
+        "collaboration": {
+          "multiUser": "partial",
+          "sharedSessions": "partial",
+          "teamBilling": false
+        },
+        "openness": {
+          "openSource": true,
+          "selfHostable": true,
+          "byoSubscription": true,
+          "telemetryOptOut": null,
+          "pluginSystem": true,
+          "apiOrMcp": true
+        }
+      },
+      "featureNotes": {
+        "platforms.macos": "Runs as a CLI and TUI in a macOS terminal, with tmux. No standalone native GUI is shipped.",
+        "platforms.windows": "WSL2 is the documented route; native Windows is not supported.",
+        "platforms.linux": "Runs as a CLI and TUI in a Linux terminal, with tmux. No standalone native GUI is shipped.",
+        "platforms.web": "The older React dashboard is in maintenance mode with best-effort support. The current primary UI is the TUI.",
+        "platforms.tui": "Topology and task views run in the TUI; open the actual agent terminals in tmux, Herdr or cmux.",
+        "execution.remoteOwn": "Run the daemon yourself and reach it with remote MCP over HTTP using a token and HTTPS you provide. The editor extension expects a local OpenRig.",
+        "execution.cloudManaged": "Experimental hosted members connect an external agent; OpenRig does not provision that runtime.",
+        "agents.copilotCli": "Copilot CLI can hand work to OpenRig through the client plugin, but no managed Copilot seat is listed.",
+        "agents.opencode": "OpenCode is explicitly listed as requested, not built.",
+        "agents.cursorAgent": "Cursor Agent CLI runs as a teammate through a community preset rather than a built-in runtime.",
+        "agents.anyCli": "A community preset can launch an arbitrary terminal harness. Managed activity, input and resume require a compatible runner or lifecycle hooks.",
+        "agents.builtIn": "The operator and advisor are shipped roles that use supported harnesses; they are not an independent model loop.",
+        "isolation.worktrees": "A rig can run in a chosen folder, but it does not provision one Git worktree per task or seat.",
+        "isolation.containers": "Docker can run service-backed rigs and managed apps; this is not default task or seat isolation.",
+        "isolation.diffReview": "The VS Code and Cursor extension can review result diffs but is in early preview. The main TUI focuses on state, questions and terminals.",
+        "isolation.checkpoints": "Save and restore an entire rig. Exact conversation resume depends on each runtime and can require a fresh session.",
+        "orchestration.taskBoard": "The CLI queue and TUI project view track owned tasks, decisions and dependencies across handovers.",
+        "orchestration.automations": "Wakes trigger on times, tasks or events; stream intake can turn incoming reports into assigned work.",
+        "orchestration.notifications": "The Feed shows questions and eligible approval prompts; optional Slack integration also delivers them.",
+        "collaboration.multiUser": "Register named people and decision rights through Slack or an external bridge, rather than offering a hosted multi-user sign-in.",
+        "collaboration.sharedSessions": "Slack channels and registered people can participate in one team’s task and question flow. This is not shared live ownership of a terminal seat.",
+        "openness.pluginSystem": "The community harness contract lets third parties supply runner code that OpenRig launches and controls as a seat. The runner contract documents uneven coverage for resume and approvals; the Claude/Codex client plugin is separate.",
+        "openness.apiOrMcp": "CLI, MCP over stdio or HTTP, an ACP endpoint and a versioned human-answer API can control the system from outside."
+      },
+      "supportedAgents": [
+        "Claude Code",
+        "Codex",
+        "Pi",
+        "Oh My Pi",
+        "Cursor Agent CLI (community preset)",
+        "DeepSeek Harness (community runner)",
+        "Hermes (community preset)",
+        "OpenClaw (community preset)"
+      ],
+      "traction": {
+        "github": {
+          "repo": "mvschwarz/openrig",
+          "description": "Build your own network of agents from Claude Code, Codex and Pi: persistent teams with roles, shared context and owned work.",
+          "homepage": "https://openrig.dev",
+          "createdAt": "2026-04-01T06:22:40Z",
+          "pushedAt": "2026-11-29T19:28:18Z",
+          "archived": false,
+          "license": "Apache-2.0",
+          "topics": [
+            "agent-harness",
+            "agent-orchestration",
+            "agent-skills",
+            "ai-coding",
+            "claude-code",
+            "cli",
+            "codex-cli",
+            "multi-agent",
+            "multi-agent-systems",
+            "tmux",
+            "typescript"
+          ],
+          "stars": 9013,
+          "forks": 785,
+          "watchers": 28,
+          "openIssues": 278,
+          "contributors": 110,
+          "commits30d": 1370,
+          "commits90d": 3460,
+          "lastCommitAt": "2026-11-29T19:24:33Z",
+          "releases": {
+            "count90d": 54,
+            "latestTag": "v0.7.26",
+            "latestAt": "2026-11-29T11:10:12Z",
+            "assetDownloadsLast5": 0
+          },
+          "fetchedAt": "2026-11-29T19:34:30.422Z"
+        },
+        "downloads": {
+          "npm": {
+            "@openrig/cli": 35962,
+            "@openrig/acp": 2512
+          },
+          "pypi": {},
+          "crates": {},
+          "brewCask": null,
+          "brewFormula": null,
+          "fetchedAt": "2026-11-29T19:42:47.440Z"
+        },
+        "social": {
+          "x": {
+            "handle": "_feralmachine",
+            "followers": null,
+            "lastPostAt": null,
+            "fetchedAt": "2026-11-29T19:37:17.102Z"
+          },
+          "discord": null,
+          "hn": {
+            "query": "openrig.dev",
+            "stories": 1,
+            "top": {
+              "title": "Show HN: OpenRig – a control plane for multi-agent coding topologies",
+              "points": 6,
+              "comments": 8,
+              "url": "https://news.ycombinator.com/item?id=48241066",
+              "at": "2026-05-22T20:18:39Z"
+            },
+            "fetchedAt": "2026-11-29T19:37:12.901Z"
+          },
+          "fetchedAt": "2026-11-29T19:37:17.102Z"
+        }
+      },
+      "activity": {
+        "lastCommitAt": "2026-11-29T19:24:33Z",
+        "commits30d": 1370,
+        "commits90d": 3460,
+        "lastReleaseAt": "2026-11-29T11:10:12Z",
+        "lastReleaseTag": "v0.7.26",
+        "releases90d": 54,
+        "lastChangelogAt": "2026-11-29",
+        "changelogCadence": "several releases per week"
+      },
+      "authorNote": null,
+      "editorial": {
+        "reach": 3,
+        "reachRationale": "The CLI had about 36,000 npm downloads last month and GitHub counted 110 contributors. Repeat installs and upgrades count toward those downloads; the verified Show HN thread was small.",
+        "polish": 2,
+        "depth": 3,
+        "feel": 3,
+        "polishRationale": "A user running real rigs reported successful seat handovers followed by wake requests timing out (#4127), and a project view that hid active work behind blocked labels (#4117). The bugs affect the main terminal workflow.",
+        "depthRationale": "The durable queue, event- and time-based wakes, inter-agent coordination and rig snapshots are built in. Diff review is in the preview editor extension, and shared coordination uses registered Slack or bridge identities. No managed per-task isolation, PR or merge flow, or hosted runtime.",
+        "feelRationale": "Measured in a Linux Debian 12 Boat Sandbox (8 vCPU, 16 GB RAM) on 2026-11-29 (v0.7.26): the TUI cold starts in 180 ms with the daemon running, switches pods in 8.5 ms and brings up a one-seat terminal rig in 169 ms. Against that, the daemon takes about 2.2 s to start, agent seats come up about 30 s apart, and daemon plus TUI hold 403 MB RSS at about 4% idle CPU. A user also measured multi-second dashboard polling stalls on a large fleet (#4055), improved in v0.7.26."
+      },
+      "status": {
+        "lifecycle": "active",
+        "override": null,
+        "overrideReason": null,
+        "stage": "ga"
+      },
+      "sourceCount": 17,
+      "research": {
+        "lastFullRefresh": "2026-11-29",
+        "lastMetricsRefresh": "2026-11-29",
+        "confidence": "high"
+      }
+    },
+    {
       "slug": "orca",
       "name": "Orca",
       "tagline": "Ship 100x with the agent IDE",
@@ -14669,6 +16007,237 @@
         "lastFullRefresh": "2026-09-14",
         "lastMetricsRefresh": "2026-11-29",
         "confidence": "high"
+      }
+    },
+    {
+      "slug": "orkas",
+      "name": "Orkas",
+      "tagline": "Scale your business without hiring",
+      "valueProp": "A desktop Commander splits a business goal into to-dos for 16 built-in specialists (video, SEO, Office files, e-commerce) or for Claude Code, Codex and ten other CLIs. It adds no worktrees, diff review or checkpoints for the code they write.",
+      "website": "https://orkas.ai",
+      "repo": "Orkas-AI/Orkas",
+      "docs": "https://orkas.ai/docs",
+      "changelog": "https://github.com/Orkas-AI/Orkas/releases",
+      "license": "MIT",
+      "maker": {
+        "name": "Orkas (Orkas-AI)",
+        "type": "startup",
+        "funding": null
+      },
+      "pricing": {
+        "model": "freemium",
+        "notes": "Desktop app free with 500 one-time credits for Orkas-managed models, 5 shared projects of 5 members and 100 MB of cloud storage. Lite $5.99/mo (1,000 credits, 50 shared projects of 50 members, app publishing, multi-device sync, 1 GB), Pro $16.99/mo (5,000 credits, 5 GB), Max $29.99/mo (10,000 credits, 10 GB); lifetime credit packs; Enterprise by contact. Your own provider keys use no credits and Orkas adds no markup. Pricing page fetched 2026-11-29."
+      },
+      "taxonomy": {
+        "interface": [
+          "desktop"
+        ],
+        "host": [
+          "local"
+        ],
+        "surface": "chat"
+      },
+      "features": {
+        "platforms": {
+          "macos": true,
+          "windows": true,
+          "linux": "partial",
+          "ios": false,
+          "android": false,
+          "web": false,
+          "cli": false,
+          "tui": false
+        },
+        "execution": {
+          "local": true,
+          "remoteOwn": false,
+          "cloudManaged": false,
+          "selfHostServer": false
+        },
+        "agents": {
+          "claudeCode": true,
+          "codex": true,
+          "geminiCli": false,
+          "copilotCli": true,
+          "opencode": true,
+          "cursorAgent": true,
+          "amp": false,
+          "pi": false,
+          "anyCli": false,
+          "builtIn": true
+        },
+        "isolation": {
+          "worktrees": false,
+          "containers": false,
+          "branchPerTask": false,
+          "diffReview": false,
+          "prCreation": "partial",
+          "mergeAssist": false,
+          "checkpoints": false
+        },
+        "orchestration": {
+          "parallelSessions": true,
+          "taskBoard": true,
+          "subagents": true,
+          "automations": true,
+          "notifications": true,
+          "crossAgentMessaging": "partial",
+          "voice": true
+        },
+        "collaboration": {
+          "multiUser": true,
+          "sharedSessions": false,
+          "teamBilling": "partial"
+        },
+        "openness": {
+          "openSource": true,
+          "selfHostable": "partial",
+          "byoSubscription": true,
+          "telemetryOptOut": false,
+          "pluginSystem": false,
+          "apiOrMcp": false
+        }
+      },
+      "featureNotes": {
+        "platforms.linux": "No packaged Linux build; the README supports running from source on glibc 2.34+ Linux x64/arm64 only, and the packaged app is macOS 12+ and Windows 10+.",
+        "platforms.web": "Apps the agents build can be published to the web on paid plans, but the Orkas client itself is desktop only.",
+        "execution.remoteOwn": "No remote or phone control as of November 2026; the homepage FAQ says \"Remote control is planned\" and the privacy policy says the current release does not enable a relay.",
+        "execution.cloudManaged": "Agents run on your computer; only the Orkas-managed model, media and search services are hosted.",
+        "agents.copilotCli": "GitHub Copilot is one of six CLIs connected over ACP (src/main/features/local_agents/backends/expanded-acp.ts) and listed by name on the homepage and docs.",
+        "agents.cursorAgent": "Cursor is connected over ACP alongside Kimi Code, DeepSeek Harness, TraeCode and Antigravity; Claude Code, Codex, OpenCode, OpenClaw, Hermes and ZCode have native backends.",
+        "agents.anyCli": "The coding-agent list is fixed in code; there is no generic command adapter. Custom models (OpenAI- or Anthropic-compatible endpoints) are supported, but not custom agent CLIs.",
+        "agents.builtIn": "Ships its own Commander and 16 specialist agents, running on Orkas-managed models (credits), your own provider keys or a local endpoint.",
+        "isolation.worktrees": "No worktree creation or management in the app; CLI agents can be pointed at a project directory and work in place.",
+        "isolation.diffReview": "No git diff viewer; results are reviewed as chat output and files.",
+        "isolation.prCreation": "Only through agents: the homepage says connected coding agents can fix bugs and open PRs, and GitHub, GitLab and Bitbucket exist as connectors, but the app has no PR flow of its own.",
+        "isolation.checkpoints": "The README's checkpoints condense earlier messages for context compaction; there is no snapshot or rollback of files or agent state.",
+        "orchestration.parallelSessions": "Several tasks can run at once, with separate concurrency limits for named agent tasks and anonymous workers (README, dispatch in src/main/features/group_chat/bus.ts).",
+        "orchestration.taskBoard": "Each Project has a to-do board (to do, in progress, review, done) assignable to people or agents, and Auto in To-do advances pending work when its dependencies are satisfied (docs; src/main/features/project_tasks.ts).",
+        "orchestration.subagents": "The Commander plans steps and dispatches or hands off work to built-in specialists and to connected CLI agents inside one conversation.",
+        "orchestration.automations": "One-time or recurring (hours, daily, weekly, monthly) automations run on an assigned device while the app sits in the tray.",
+        "orchestration.notifications": "Desktop notifications with a badge count fire when a task finishes or waits on a permission approval (src/main/features/task_notifications.ts); configured under Account settings > General.",
+        "orchestration.crossAgentMessaging": "Agents share one group conversation and hand work back and forth, but always through the Commander's dispatch and handoff; no direct agent-to-agent channel is documented.",
+        "orchestration.voice": "Microphone dictation in the composer, sent to Orkas for recognition on credits; source builds can also download a local whisper.cpp model.",
+        "collaboration.multiUser": "Accounts in the packaged app; a Project can be shared by invite link, sharing rules, memory, files and to-dos with members.",
+        "collaboration.sharedSessions": "Shared Projects keep tasks, automations and CLI agents private to each member, so two people cannot see or steer the same agent conversation.",
+        "collaboration.teamBilling": "Self-serve plans are per account; only the contact-sales Enterprise tier offers plans \"shaped around your team size\", with no documented admin console.",
+        "openness.selfHostable": "The source build has no account layer and can run offline against a local model; the packaged app requires sign-in, and project sharing, sync and managed models use Orkas servers.",
+        "openness.byoSubscription": "Bring your own provider keys at no markup, sign in with a ChatGPT plan (OpenAI Codex OAuth) or Claude plan (Anthropic OAuth), and connected CLIs keep their own logins.",
+        "openness.telemetryOptOut": "The README and security page disclose usage analytics (views, UI events, app enter/leave) in the open-source and free editions, but no opt-out is documented; the only switch in code, ORKAS_TELEMETRY_DISABLED, covers just the star-invite stats.",
+        "openness.pluginSystem": "False, agent-side only. Skills (ZIP import, marketplace), MCP connectors and the agent marketplace extend agents, and published Apps are sandboxed generated tools on a documented web-app SDK; nothing lets third-party code add panels, commands, providers or hooks to Orkas itself.",
+        "openness.apiOrMcp": "Orkas is an MCP client only. Its Open API lets you spend Orkas model credits from other products with an API key; it does not control the app, tasks or agents."
+      },
+      "supportedAgents": [
+        "Claude Code",
+        "Codex",
+        "OpenCode",
+        "OpenClaw",
+        "Hermes-Agent",
+        "Kimi Code",
+        "DeepSeek Harness",
+        "TraeCode",
+        "ZCode",
+        "GitHub Copilot",
+        "Cursor",
+        "Antigravity"
+      ],
+      "traction": {
+        "github": {
+          "repo": "Orkas-AI/Orkas",
+          "description": "Orkas is an open-source (MIT), local-first AI team for your desktop: a Commander turns your goal into to-dos and coordinates 16 built-in specialist agents plus Claude Code, Codex, OpenCode, OpenClaw and Hermes, with projects, scheduled automations and connectors. Free app for macOS & Windows; built-in models or your own keys.",
+          "homepage": "https://orkas.ai?source=gh-orkas",
+          "createdAt": "2026-04-29T12:19:08Z",
+          "pushedAt": "2026-11-28T22:38:05Z",
+          "archived": false,
+          "license": "MIT",
+          "topics": [
+            "agent-collaboration",
+            "agent-harness",
+            "agent-orchestration",
+            "agent-team",
+            "agent-workflow",
+            "ai-assistant",
+            "ai-automation",
+            "ai-employee",
+            "ai-productivity",
+            "ai-team",
+            "ai-workflow",
+            "autonomous-agents",
+            "claude-code-gui",
+            "claude-cowork",
+            "desktop-agent",
+            "local-first",
+            "multi-agent",
+            "multi-agent-system",
+            "self-evolving-agents",
+            "task-automation"
+          ],
+          "stars": 8141,
+          "forks": 519,
+          "watchers": 180,
+          "openIssues": 22,
+          "contributors": 19,
+          "commits30d": 320,
+          "commits90d": 687,
+          "lastCommitAt": "2026-11-28T22:38:05Z",
+          "releases": {
+            "count90d": 8,
+            "latestTag": "v2026.11.26",
+            "latestAt": "2026-11-26T14:22:49Z",
+            "assetDownloadsLast5": 2321
+          },
+          "fetchedAt": "2026-11-29T19:34:22.815Z"
+        },
+        "downloads": null,
+        "social": {
+          "x": {
+            "handle": "leochenpm",
+            "followers": null,
+            "lastPostAt": null,
+            "fetchedAt": "2026-11-29T19:39:02.307Z"
+          },
+          "discord": null,
+          "hn": {
+            "query": "orkas.ai",
+            "stories": 0,
+            "top": null,
+            "fetchedAt": "2026-11-29T19:38:58.613Z"
+          },
+          "fetchedAt": "2026-11-29T19:39:02.307Z"
+        }
+      },
+      "activity": {
+        "lastCommitAt": "2026-11-28T22:38:05Z",
+        "commits30d": 320,
+        "commits90d": 687,
+        "lastReleaseAt": "2026-11-26T14:22:49Z",
+        "lastReleaseTag": "v2026.11.26",
+        "releases90d": 8,
+        "lastChangelogAt": "2026-11-26",
+        "changelogCadence": "roughly every 10 days (8 dated releases in 90 days)"
+      },
+      "authorNote": null,
+      "editorial": {
+        "reach": 2,
+        "reachRationale": "Leaned on 19 contributors, about 2,300 GitHub asset downloads across the last five releases (most installs come from the orkas.ai CDN, so this undercounts) and a user-filed issue tracker of only about 20 reports; no Hacker News stories, no Discord, and the only linked X account is the founder's with about 40 followers. Discounted the 8.1k stars heavily: the repo is seven months old and roughly 3,300 of those stars arrived in November 2026 alone, which reads as promotion rather than use.",
+        "polish": 3,
+        "depth": 2,
+        "feel": 2,
+        "polishRationale": "Signed installers for macOS and Windows, a coherent single-page user guide, an interface localized into 19 languages and dated releases about every ten days, with maintainers answering most issues within a day. Held back by user reports such as AnkAnjalideep's Windows installer crash on launch and a first-launch failure when Orkas picked a Google Drive disk for its data (#156, #158, November 2026), steph71sport's long tasks being killed with lost progress after provider errors (#274, November 2026), and the maker's own release review shipping with shutdown and document-recovery findings still open (PR #223).",
+        "depthRationale": "Has a Project to-do board with dependency-driven auto-advance, scheduled automations, accounts with shared Projects, and a Commander that dispatches work to built-in specialists and connected CLI agents. Partial: PRs happen only through agents and Git connectors. Lacks worktrees or containers, diff review, a hosted runtime and checkpoints.",
+        "feelRationale": "An Electron app with a plain JavaScript renderer, and the maker's own November 2026 release review records event-loop latency of about 800 ms against a 500 ms target and other responsiveness gaps left open (PR #223). A user reported the Windows app feeling sluggish with several tasks running (maplebrook46, #137, October 2026). A 2026-11-29 Boat Sandbox run from source on Debian 12 (there is no Linux build) painted the window in about 0.9 s at 769 MB idle RSS, but the renderer threw errors at boot and clicks did nothing, so no in-app timing was possible."
+      },
+      "status": {
+        "lifecycle": "active",
+        "override": null,
+        "overrideReason": null,
+        "stage": "ga"
+      },
+      "sourceCount": 22,
+      "research": {
+        "lastFullRefresh": "2026-11-29",
+        "lastMetricsRefresh": "2026-11-29",
+        "confidence": "medium"
       }
     },
     {
@@ -16152,6 +17721,200 @@
       "sourceCount": 35,
       "research": {
         "lastFullRefresh": "2026-09-14",
+        "lastMetricsRefresh": "2026-11-29",
+        "confidence": "high"
+      }
+    },
+    {
+      "slug": "plyloft",
+      "name": "Plyloft",
+      "tagline": "One AI builds. The other reviews.",
+      "valueProp": "Each kanban card gives the Builder a worktree and the Reviewer a pinned, read-only copy. Findings stay attached to the diff across rounds, and the approved card can open a pull request and merge it once checks pass.",
+      "website": "https://www.plyloft.com",
+      "repo": "Plyloft/plyloft",
+      "docs": "https://www.plyloft.com/docs/",
+      "changelog": "https://www.plyloft.com/changelog",
+      "license": "MIT",
+      "maker": {
+        "name": "MB Adv",
+        "type": "indie",
+        "funding": null
+      },
+      "pricing": {
+        "model": "freemium",
+        "notes": "Free for individuals with no Plyloft account. Team is €9 per member per month on monthly billing, starting at two seats, with a 20% annual discount. The pricing page lists Free and Team only, not Pro. Bring your own agent plans."
+      },
+      "taxonomy": {
+        "interface": [
+          "desktop"
+        ],
+        "host": [
+          "local"
+        ],
+        "surface": "kanban"
+      },
+      "features": {
+        "platforms": {
+          "macos": true,
+          "windows": true,
+          "linux": false,
+          "ios": false,
+          "android": false,
+          "web": false,
+          "cli": false,
+          "tui": false
+        },
+        "execution": {
+          "local": true,
+          "remoteOwn": false,
+          "cloudManaged": false,
+          "selfHostServer": false
+        },
+        "agents": {
+          "claudeCode": true,
+          "codex": true,
+          "geminiCli": false,
+          "copilotCli": false,
+          "opencode": false,
+          "cursorAgent": false,
+          "amp": false,
+          "pi": false,
+          "anyCli": "partial",
+          "builtIn": false
+        },
+        "isolation": {
+          "worktrees": true,
+          "containers": false,
+          "branchPerTask": true,
+          "diffReview": true,
+          "prCreation": true,
+          "mergeAssist": true,
+          "checkpoints": false
+        },
+        "orchestration": {
+          "parallelSessions": true,
+          "taskBoard": true,
+          "subagents": false,
+          "automations": true,
+          "notifications": true,
+          "crossAgentMessaging": true,
+          "voice": true
+        },
+        "collaboration": {
+          "multiUser": true,
+          "sharedSessions": false,
+          "teamBilling": true
+        },
+        "openness": {
+          "openSource": true,
+          "selfHostable": "partial",
+          "byoSubscription": true,
+          "telemetryOptOut": null,
+          "pluginSystem": "partial",
+          "apiOrMcp": false
+        }
+      },
+      "featureNotes": {
+        "platforms.macos": "The download requires Apple silicon and macOS 11 or later; the app is signed and notarized.",
+        "platforms.windows": "Windows 11 x64. The website's installer lacks a Microsoft signature and may show a SmartScreen warning.",
+        "platforms.web": "The website's account area manages seats and billing, not sessions or the board.",
+        "execution.local": "Card worktrees and the official CLI processes stay on the desktop; GitHub is optional for solo local work.",
+        "agents.anyCli": "Plain terminal tiles can run arbitrary commands; Builder, Reviewer and card status are integrated only with Claude Code and Codex.",
+        "isolation.worktrees": "Plyloft creates the card worktree and a separate read-only snapshot for the Reviewer.",
+        "isolation.diffReview": "Line comments go to the Builder. Findings have open, still open and closed states across review rounds.",
+        "isolation.prCreation": "Ship it uses an authenticated GitHub CLI. A project without GitHub can keep shipping local.",
+        "isolation.mergeAssist": "Merge when checks pass uses GitHub checks. Bring in main's changes can surface conflicts and hand them to the Builder.",
+        "isolation.checkpoints": "The pinned review snapshot is for the Reviewer, not a user-facing rewind or restore point.",
+        "orchestration.taskBoard": "A local kanban board drives cards across states. Team can put the board in GitHub Issues for teammates to claim cards.",
+        "orchestration.automations": "An opt-in failed GitHub check can trigger a fix, recheck, review and push, up to three tries while the Builder is open and idle. It does not auto-merge a fix on its own.",
+        "orchestration.crossAgentMessaging": "Plyloft can feed review findings back to the Builder. In the separate Compare UI, users choose when to pass a terminal answer or plan between agents.",
+        "orchestration.voice": "Dictation is built into the desktop app; terminal dictation requires a shell that supports the app's paste handling.",
+        "collaboration.multiUser": "Paid Team uses GitHub identities and seats to share issue claims, prompts, skills and templates. Review requests and issue state are shared, not live terminal sessions.",
+        "openness.selfHostable": "The MIT desktop app builds and runs locally without a Plyloft account. Paid Team depends on the private Plyloft licence service and GitHub.",
+        "openness.telemetryOptOut": "The website privacy policy is a placeholder; no app telemetry opt-out was verified.",
+        "openness.pluginSystem": "Config-only: the shipping settings let users define shell commands Plyloft runs at check and release points. Skills, Claude plugins and the read-only MCP sidecar extend agent context, not the app UI.",
+        "openness.apiOrMcp": "The bundled ply-mcp sidecar reads accepted Knowledge for agents. It does not expose write control over cards, sessions or the board."
+      },
+      "supportedAgents": [
+        "Claude Code",
+        "Codex"
+      ],
+      "traction": {
+        "github": {
+          "repo": "Plyloft/plyloft",
+          "description": "Run Claude Code and Codex on cards: one AI builds, the other reviews. Free and open source, for macOS and Windows",
+          "homepage": "www.plyloft.com",
+          "createdAt": "2026-11-27T09:18:09Z",
+          "pushedAt": "2026-11-28T20:53:54Z",
+          "archived": false,
+          "license": "MIT",
+          "topics": [],
+          "stars": 0,
+          "forks": 0,
+          "watchers": 0,
+          "openIssues": 14,
+          "contributors": 2,
+          "commits30d": 44,
+          "commits90d": 44,
+          "lastCommitAt": "2026-11-28T15:12:47Z",
+          "releases": {
+            "count90d": 0,
+            "latestTag": null,
+            "latestAt": null,
+            "assetDownloadsLast5": null
+          },
+          "fetchedAt": "2026-11-29T19:35:12.530Z"
+        },
+        "downloads": {
+          "npm": {},
+          "pypi": {},
+          "crates": {},
+          "brewCask": null,
+          "brewFormula": null,
+          "fetchedAt": "2026-11-29T19:36:45.778Z"
+        },
+        "social": {
+          "x": null,
+          "discord": null,
+          "hn": {
+            "query": "Plyloft Claude Codex",
+            "stories": 0,
+            "top": null,
+            "fetchedAt": "2026-11-29T19:36:45.757Z"
+          },
+          "fetchedAt": "2026-11-29T19:36:45.757Z"
+        }
+      },
+      "activity": {
+        "lastCommitAt": "2026-11-28T15:12:47Z",
+        "commits30d": 44,
+        "commits90d": 44,
+        "lastReleaseAt": "2026-11-28T20:53:51Z",
+        "lastReleaseTag": "v1.179.0",
+        "releases90d": 92,
+        "lastChangelogAt": "2026-11-26",
+        "changelogCadence": "Several releases a week: 14 November entries through November 26."
+      },
+      "authorNote": null,
+      "editorial": {
+        "reach": 1,
+        "reachRationale": "The public source repo had no stars and no matching HN launch. The five newest binary releases had 11 installer downloads at collection time; update feed requests are not installs.",
+        "polish": 3,
+        "depth": 4,
+        "feel": 4,
+        "polishRationale": "Hands-on in a Linux Debian 12 Boat Sandbox on 2026-11-29 with a source build: setup could be skipped with no account, each card got its own worktree and branch, and a full Claude session ran end to end. Rough edges are minor: macOS shortcut hints and \"A folder on this Mac\" copy on Linux (Ctrl+Enter did not stand in for Cmd+Enter), a \"Setup isn't finished\" reminder after skipping setup, and cards that come back paused after a restart and must be resumed by hand.",
+        "depthRationale": "Managed card worktrees, inline diff findings, PR creation and merge, a kanban board, failed-check retries, Team seats and cross-agent review. No hosted runtime or user-facing checkpoints.",
+        "feelRationale": "Built from source and measured in a Linux Debian 12 Boat Sandbox (8 vCPU, 16 GB RAM, no GPU, software rendering on Mesa llvmpipe) on 2026-11-29 (v1.179.0, Tauri on WebKitGTK): 1214 ms cold start, 511 ms to start a card with its worktree and Claude session, 128 ms median card switch and about 70 ms to toggle the Claude session panel. Idle used 592 MB RSS and 1.5% CPU. The maker ships only macOS and Windows builds, so this was a self-built Linux binary."
+      },
+      "status": {
+        "lifecycle": "active",
+        "override": null,
+        "overrideReason": null,
+        "stage": "ga"
+      },
+      "sourceCount": 17,
+      "research": {
+        "lastFullRefresh": "2026-11-29",
         "lastMetricsRefresh": "2026-11-29",
         "confidence": "high"
       }
@@ -18576,10 +20339,10 @@
         "reachRationale": "My call: 28k GitHub stars, 169k monthly npm downloads for the CLI and 143,866 release-asset downloads, with Theo Browne’s audience behind it. That is major-name reach, not the established middle, even if the Discord is his general server and the HN launch was quiet.",
         "polish": 3,
         "depth": 2,
-        "feel": 3,
+        "feel": 4,
         "polishRationale": "Outside users praise the finish: a Hacker News commenter in October 2026 said they switched because of 'a lot of care going into the experience', and another in November 2026 called its remote sessions 'truly phenomenal'. GitHub issues filed by users from September to November 2026 still report reliability problems, such as a server event loop that freezes for up to 28 seconds and drops sends from remote devices (#26224) and a background service that runs out of memory after a day or two (#12584). It is still a beta, so it stays solid.",
         "depthRationale": "Per-thread worktrees, checkpoint rewind with file restore, and a PR review and merge surface across six git hosts. It lacks a task board, automations, a hosted runtime, team sessions and agents that run other agents.",
-        "feelRationale": "No outside report praises the speed of the interface itself. A Hacker News commenter in November 2026 said it 'needs a bit to start up and connect to all providers' and is 'a bit heavy on resources'. GitHub issues filed by users in September and October 2026 report typing lag in the Windows desktop app even in empty chats (#12689) and window freezes when opening threads with large reasoning blocks (#22985), so it feels fine rather than fast."
+        "feelRationale": "Measured in a Linux Debian 12 Boat Sandbox (8 vCPU, 16 GB RAM, no GPU, software rendering on Mesa llvmpipe) on 2026-11-29 (v0.1.13): 69 ms median thread switch, about 115 ms to open the right panel and 327 ms to create a session, which reads as a well-optimised Electron app. Relaunch took 1.9 s to settle and idle RSS was 1328 MB across 9 processes. A Hacker News commenter in November 2026 said it 'needs a bit to start up' and is 'a bit heavy on resources', and users reported typing lag on Windows (#12689) and freezes on threads with large reasoning blocks (#22985)."
       },
       "status": {
         "lifecycle": "active",
@@ -19642,6 +21405,221 @@
       "sourceCount": 23,
       "research": {
         "lastFullRefresh": "2026-09-25",
+        "lastMetricsRefresh": "2026-11-29",
+        "confidence": "high"
+      }
+    },
+    {
+      "slug": "unstoppable",
+      "name": "Unstoppable Code",
+      "tagline": "All your coding agents. One calm workspace.",
+      "valueProp": "Build workflows that hand work between models, with scripts and approval gates in the same editor. Switch a chat to another provider or AI credits when a subscription hits its limit.",
+      "website": "https://unstoppable.ai",
+      "repo": "unstoppableweb/unstoppable-code",
+      "docs": "https://unstoppable.ai/support",
+      "changelog": "https://unstoppable.ai/changelog",
+      "license": "MIT",
+      "maker": {
+        "name": "Unstoppable Domains",
+        "type": "startup",
+        "funding": null
+      },
+      "pricing": {
+        "model": "freemium",
+        "notes": "Free client without an Unstoppable subscription. Use a provider login or local Ollama on desktop; buy AI credits for hosted models and web chats."
+      },
+      "taxonomy": {
+        "interface": [
+          "desktop",
+          "web",
+          "mobile"
+        ],
+        "host": [
+          "local",
+          "remote",
+          "cloud"
+        ],
+        "surface": "workspace"
+      },
+      "features": {
+        "platforms": {
+          "macos": true,
+          "windows": true,
+          "linux": true,
+          "ios": true,
+          "android": true,
+          "web": true,
+          "cli": false,
+          "tui": false
+        },
+        "execution": {
+          "local": true,
+          "remoteOwn": true,
+          "cloudManaged": true,
+          "selfHostServer": false
+        },
+        "agents": {
+          "claudeCode": true,
+          "codex": true,
+          "geminiCli": null,
+          "copilotCli": true,
+          "opencode": true,
+          "cursorAgent": true,
+          "amp": null,
+          "pi": null,
+          "anyCli": false,
+          "builtIn": true
+        },
+        "isolation": {
+          "worktrees": true,
+          "containers": true,
+          "branchPerTask": true,
+          "diffReview": true,
+          "prCreation": true,
+          "mergeAssist": true,
+          "checkpoints": "partial"
+        },
+        "orchestration": {
+          "parallelSessions": true,
+          "taskBoard": "partial",
+          "subagents": true,
+          "automations": true,
+          "notifications": true,
+          "crossAgentMessaging": true,
+          "voice": true
+        },
+        "collaboration": {
+          "multiUser": true,
+          "sharedSessions": "partial",
+          "teamBilling": true
+        },
+        "openness": {
+          "openSource": true,
+          "selfHostable": "partial",
+          "byoSubscription": true,
+          "telemetryOptOut": "partial",
+          "pluginSystem": "partial",
+          "apiOrMcp": true
+        }
+      },
+      "featureNotes": {
+        "platforms.cli": "The one-command terminal installer installs the desktop GUI, not a session-control CLI. The terminal panel runs shells inside the workspace.",
+        "platforms.web": "The browser can run vendor-hosted chats using AI credits or control a paired computer.",
+        "execution.remoteOwn": "Remote Control reaches an enrolled computer through the vendor relay in released clients.",
+        "execution.cloudManaged": "Cloud projects run worktrees in hosted sandboxes. Local sessions can use your own subscription or local models.",
+        "execution.selfHostServer": "Public source can target a compatible server URL but does not include the hosted server or relay.",
+        "agents.copilotCli": "The changelog documents Copilot sessions, delegated agents and pipeline steps.",
+        "agents.opencode": "The changelog documents sign-in, forked chats, plan review, usage and pipeline steps.",
+        "agents.builtIn": "The bundled agent runtime and workflow assistant support hosted models, local Ollama and configured gateways.",
+        "isolation.containers": "Per-worktree sandboxes are for cloud projects, not ordinary local worktrees.",
+        "isolation.checkpoints": "Archiving a cloud Git worktree can save a checkpoint. No equivalent general local snapshot and restore was verified.",
+        "orchestration.taskBoard": "Activity groups Needs you, Queued, Running and Pull requests; the separate Kanban surface is a settings experiment.",
+        "orchestration.subagents": "Agents can start other chats. The app exposes delegated-agent panels and stop controls, including in desktop cloud chats as of 1.25.0.",
+        "orchestration.notifications": "Phone push and desktop alerts handle approvals and questions; mobile push requires sign-in.",
+        "orchestration.voice": "Desktop dictation downloads a speech model the first time it is enabled.",
+        "collaboration.sharedSessions": "Teams can share projects, runs and transcripts. A general two-person live steering mode for one session was not verified.",
+        "collaboration.teamBilling": "Organization admins can track usage and set credit spending limits.",
+        "openness.openSource": "The MIT desktop and mobile client source includes the local multiplexer. Accounts, Remote Control and the cloud runtime are not published.",
+        "openness.selfHostable": "An offline desktop build works without vendor services. The self-host client build requires a separately supplied compatible server and lacks cloud chats and Remote Control web preview.",
+        "openness.telemetryOptOut": "Privacy settings can disable analytics, replays and error reporting. Feature rollouts can go anonymous, not off; the mobile app sends one anonymous first-open event before settings are available.",
+        "openness.pluginSystem": "Repository script actions and workflows extend app behaviour, and connected agents can control chats. Mods add panes through a Claude session’s Mod runtime, not a general third-party loader for the multiplexer’s own interface.",
+        "openness.apiOrMcp": "Connected external agents and MCP clients can interact with chats and cloud tasks; access is scoped by the app."
+      },
+      "supportedAgents": [
+        "Claude Code",
+        "Codex",
+        "Cursor Agent",
+        "GitHub Copilot CLI",
+        "OpenCode",
+        "Unstoppable built-in agent"
+      ],
+      "traction": {
+        "github": {
+          "repo": "unstoppableweb/unstoppable-code",
+          "description": "Use your favorite coding agents together in a single AI IDE. Run parallel agents, automate multi-agent workflows, and get an integrated terminal, browser, and mobile app.",
+          "homepage": "https://unstoppable.ai",
+          "createdAt": "2026-10-13T10:19:31Z",
+          "pushedAt": "2026-11-28T10:57:08Z",
+          "archived": false,
+          "license": "MIT",
+          "topics": [
+            "agent",
+            "agentic-workflow",
+            "ai",
+            "collaboration",
+            "ide"
+          ],
+          "stars": 88,
+          "forks": 12,
+          "watchers": 2,
+          "openIssues": 4,
+          "contributors": 1,
+          "commits30d": 55,
+          "commits90d": 56,
+          "lastCommitAt": "2026-11-28T10:57:06Z",
+          "releases": {
+            "count90d": 11,
+            "latestTag": "source-desktop/v1.27.0",
+            "latestAt": "2026-11-26T23:25:39Z",
+            "assetDownloadsLast5": 0
+          },
+          "fetchedAt": "2026-11-29T19:34:30.166Z"
+        },
+        "downloads": {
+          "npm": {},
+          "pypi": {},
+          "crates": {},
+          "brewCask": null,
+          "brewFormula": null,
+          "fetchedAt": "2026-11-29T19:35:20.462Z"
+        },
+        "social": {
+          "x": null,
+          "discord": {
+            "invite": "thU89YfnR",
+            "members": null,
+            "online": null,
+            "fetchedAt": "2026-11-29T19:37:12.788Z"
+          },
+          "hn": {
+            "query": "unstoppable.ai",
+            "stories": 0,
+            "top": null,
+            "fetchedAt": "2026-11-29T19:37:13.293Z"
+          },
+          "fetchedAt": "2026-11-29T19:37:13.293Z"
+        }
+      },
+      "activity": {
+        "lastCommitAt": "2026-11-28T10:57:06Z",
+        "commits30d": 55,
+        "commits90d": 56,
+        "lastReleaseAt": "2026-11-26T23:25:39Z",
+        "lastReleaseTag": "source-desktop/v1.27.0",
+        "releases90d": 11,
+        "lastChangelogAt": "2026-11-20",
+        "changelogCadence": "several entries per week"
+      },
+      "authorNote": null,
+      "editorial": {
+        "reach": 2,
+        "reachRationale": "There are firsthand App Store accounts of daily desktop and mobile use, but only five US ratings. The public source repo had 88 stars and installers are hosted off GitHub, so its asset count is not an install count.",
+        "polish": 2,
+        "depth": 5,
+        "feel": 2,
+        "polishRationale": "US App Store reviewers describe daily use, but user-filed GitHub issues report a Windows background service that never becomes ready (#1), a Codex sign-in failure (#3), and a project browser regression (#4).",
+        "depthRationale": "Managed worktrees, diffs, a PR and merge flow, scheduled workflows, hosted sandboxes, team accounts and agent delegation. The queue is shipped, while Kanban is experimental and checkpoints are limited to cloud worktree archiving.",
+        "feelRationale": "Measured in a Linux Debian 12 Boat Sandbox (8 vCPU, 16 GB RAM, no GPU, software rendering on Mesa llvmpipe) on 2026-11-29 (v1.27.0): 3519 ms cold start, 2432 ms from prompt to a running Claude session in a new worktree, and 368 ms median worktree switch. Idle used 1965 MB RSS and 18.9% CPU, mostly in the main Electron process, and the logs showed EventEmitter leak warnings. The changelog also records past freezes with many worktrees."
+      },
+      "status": {
+        "lifecycle": "active",
+        "override": null,
+        "overrideReason": null,
+        "stage": "ga"
+      },
+      "sourceCount": 23,
+      "research": {
+        "lastFullRefresh": "2026-11-29",
         "lastMetricsRefresh": "2026-11-29",
         "confidence": "high"
       }
@@ -21749,10 +23727,10 @@
         "reachRationale": "Created in July 2026, with near-daily releases but a small product-specific footprint: a 310-member Discord, no legible HN presence (the query returns only an unrelated namesake), and a founder's personal X account rather than a product one, so this reads as early rather than an established quantity.",
         "polish": 4,
         "depth": 3,
-        "feel": 4,
+        "feel": 5,
         "polishRationale": "My call from hands-on use: refined, and a good challenger. The desktop moved to the zgx UI (a GPU-rendered Rust host running a Luau interface) in v0.3.0 on 2026-11-12, and the README and ARCHITECTURE docs are candid about what is deferred. Short of finished as of November 2026: releases land near-daily with fix-heavy notes, macOS is Apple silicon only, and users filed Windows launch and input bugs after the zgx switch (#1561, #1472, #1469).",
         "depthRationale": "Has managed worktrees with a branch each, a diff view whose line comments feed the next prompt, in-app PR merge, per-session Zeron Cloud machines, and agents that start and message other chats through Zeron's MCP tools. Partial: PR creation opens GitHub's compare page, and team sessions cover one account's devices but not organization members. Lacks a task board, built-in automations and checkpoints.",
-        "feelRationale": "Users on X praised its speed in August and September 2026 ('buttery smooth', 'Really fast'). Since the November switch to the zgx UI, user-filed issues report rough edges on Windows: window drag lagging the cursor (#1541), a blank window when app.luau overruns its 500 ms load budget (#1472) and GPU timeouts on hybrid-GPU machines (#1447)."
+        "feelRationale": "Measured in a Linux Debian 12 Boat Sandbox (8 vCPU, 16 GB RAM, no GPU, software rendering on Mesa llvmpipe) on 2026-11-29 (v0.3.21): 724 ms cold start, 312 ms to create a worktree and chat, 46 ms chat switch and 421 MB idle RSS, the fastest desktop app tested. The Linux build needed glibc 2.38 or newer (Debian 12 ships 2.36) and WGPU_BACKEND=gl on the headless VM. Users on X praised its speed in August and September 2026 ('buttery smooth', 'Really fast'); user-filed Windows issues since the zgx switch report window drag lag (#1541) and GPU timeouts on hybrid-GPU machines (#1447)."
       },
       "status": {
         "lifecycle": "active",
