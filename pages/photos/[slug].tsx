@@ -9,22 +9,23 @@ import { galleryPhotos, galleryTiles, photoAccess, setPhotoHeaders, type Gallery
 type Props = { state: 'locked'; slug: string; tiles: GalleryTile[] } | { state: 'unavailable' } |
   { state: 'allowed'; slug: string; title: string; photos: GalleryPhoto[] }
 
-const messages = {
-  idle: 'Use the password shared with this gallery.',
-  pending: 'Checking the password…',
-  wrong: 'That password didn’t match.',
-  limited: 'Too many tries. Try again in a few minutes.',
+const errors = {
+  wrong: 'Incorrect password.',
+  limited: 'Too many tries. Try again soon.',
   input: 'Check the password and try again.',
-  connection: 'Open the gallery link and try again.',
-  unavailable: 'Can’t unlock right now. Try again later.',
+  connection: 'Could not connect. Try again.',
+  unavailable: 'Unavailable right now. Try again later.',
   cookie: 'Allow cookies and try again.',
-}
+} as const
+
+type UnlockStatus = 'idle' | 'pending' | keyof typeof errors
 
 function UnlockForm({ slug, onReveal }: { slug: string; onReveal: (moveFocus: boolean) => void }) {
   const router = useRouter()
   const input = useRef<HTMLInputElement>(null)
-  const [status, setStatus] = useState<keyof typeof messages>('idle')
+  const [status, setStatus] = useState<UnlockStatus>('idle')
   const pending = status === 'pending'
+  const error = status === 'idle' || status === 'pending' ? '' : errors[status]
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -62,16 +63,39 @@ function UnlockForm({ slug, onReveal }: { slug: string; onReveal: (moveFocus: bo
 
   return (
     <div className="photo-curtain">
-      <form onSubmit={submit} method="post" action={`/api/photos/${slug}/unlock`} className="photo-unlock" aria-labelledby="gallery-password-label">
-        <label id="gallery-password-label" htmlFor="gallery-password">Gallery password</label>
-        <div className="photo-unlock-controls">
-          <input ref={input} id="gallery-password" type="password" name="password" autoComplete="current-password"
-            placeholder="Enter password" aria-describedby="gallery-password-status" aria-invalid={status === 'wrong' || status === 'input'}
-            onChange={() => { if (status === 'wrong' || status === 'input') setStatus('idle') }}
-            maxLength={256} readOnly={pending} required />
-          <button type="submit" className="link-share" aria-disabled={pending}>Unlock</button>
+      <form
+        onSubmit={submit}
+        method="post"
+        action={`/api/photos/${slug}/unlock`}
+        className="photo-unlock"
+        aria-labelledby="gallery-password-label"
+        aria-busy={pending || undefined}
+      >
+        <label id="gallery-password-label" htmlFor="gallery-password" className="sr-only">
+          Gallery password
+        </label>
+        <div className="photo-unlock-bar" data-error={error ? 'true' : undefined}>
+          <input
+            ref={input}
+            id="gallery-password"
+            type="password"
+            name="password"
+            autoComplete="current-password"
+            placeholder="Password"
+            aria-describedby={error ? 'gallery-password-status' : undefined}
+            aria-invalid={status === 'wrong' || status === 'input'}
+            onChange={() => { if (error) setStatus('idle') }}
+            maxLength={256}
+            readOnly={pending}
+            required
+          />
+          <button type="submit" aria-disabled={pending}>
+            Unlock
+          </button>
         </div>
-        <p id="gallery-password-status" role="status" className="photo-unlock-status">{messages[status]}</p>
+        <p id="gallery-password-status" role="status" aria-live="polite" className="photo-unlock-error">
+          {error}
+        </p>
       </form>
     </div>
   )
