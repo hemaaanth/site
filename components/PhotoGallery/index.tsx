@@ -9,7 +9,7 @@ function columns(tiles: GalleryTile[]) {
 
 function sizesFor(wide = 1, narrow = 1) {
   const size = (share: number) => `calc(min(100vw - 3rem, 46rem) * ${share.toFixed(4)})`
-  return `(max-width: 599px) ${size(narrow)}, ${size(wide)}`
+  return `(max-width: 599px) ${size(narrow)}, (min-width: 1024px) calc(min(100vw - 4rem, 62rem) * ${wide.toFixed(4)}), ${size(wide)}`
 }
 
 function veil(teaser?: string) {
@@ -49,8 +49,8 @@ function shouldWarmDetail() {
     !window.matchMedia('(prefers-reduced-data: reduce)').matches
 }
 
-export default function PhotoGallery({ slug, tiles, locked, children }: {
-  slug: string; tiles: GalleryTile[]; locked: boolean; children?: ReactNode
+export default function PhotoGallery({ slug, tiles, locked, rounded, children }: {
+  slug: string; tiles: GalleryTile[]; locked: boolean; rounded?: boolean; children?: ReactNode
 }) {
   const [active, setActive] = useState<GalleryPhoto | null>(null)
   const [detail, setDetail] = useState<string | null>(null)
@@ -153,7 +153,7 @@ export default function PhotoGallery({ slug, tiles, locked, children }: {
       <button
         key={item.tileKey}
         type="button"
-        className="photo-tile"
+        className={rounded ? "photo-tile media-frame" : "photo-tile"}
         data-tile={item.tileKey}
         data-portrait={item.ratio < 1 || undefined}
         style={{ '--photo-ratio': item.ratio, '--photo-veil': veil(item.teaser) } as CSSProperties}
@@ -213,9 +213,11 @@ export default function PhotoGallery({ slug, tiles, locked, children }: {
       const share = portrait.ratio / (portrait.ratio + side)
       const smallest = Math.min(share, (1 - share) * Math.min(first.ratio, second.ratio) / top)
       if (smallest >= 0.29) {
+        // Account for the vertical and horizontal gutters so both columns end together.
+        const gutterCorrection = share * (side * (1 - 1 / top) - 1)
         return (
           <div className="photo-pairings-portrait" style={{
-            '--photo-portrait-column': `${share * 100}%`,
+            '--photo-portrait-column': `calc(${share * 100}% + var(--photo-gap) * ${gutterCorrection})`,
           } as CSSProperties}>
             {tile(portrait, sizesFor(share, 1))}
             <div className="photo-group">

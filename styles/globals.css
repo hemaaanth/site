@@ -954,3 +954,16 @@ a[href^="mailto:"] {
     display: none;
   }
 }
+
+/* Keep the standard header and footer column around wide content. */
+@media (min-width: 1024px) {
+  .content-wide {
+    @apply max-w-wide-main;
+    width: calc(100vw - 4rem);
+    margin-inline-start: 50%;
+    translate: -50% 0;
+  }
+}
+
+[data-layout-rule="hidden"] { border-top-color: transparent; }
+[data-layout-spacing="flush"] { padding-top: 0; }

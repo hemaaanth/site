@@ -366,7 +366,7 @@ export const HoverPreview: React.FC<HoverPreviewProps> = ({
           data-state={phase === 'open' && loaded ? 'open' : 'closed'}
           aria-hidden="true"
         >
-          <div className="hover-preview-frame">
+          <div className="hover-preview-frame media-frame">
             <Image
               src={imageUrl}
               unoptimized={unoptimized}
