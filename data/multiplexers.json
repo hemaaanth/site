@@ -6220,7 +6220,7 @@
       "slug": "conductor",
       "name": "Conductor",
       "tagline": "Run a team of coding agents in the cloud.",
-      "valueProp": "A closed-source Mac app that runs Claude Code, Codex, Cursor and OpenCode side by side in local worktrees, with an iPhone app to steer them. Meta bought it on 2026-11-04 and announced a wind-down, then reversed it on 2026-11-13, so paid Cloud sandboxes, multiplayer chats and Routines carry on.",
+      "valueProp": "A closed-source Mac app that runs Claude Code, Codex, Cursor and OpenCode side by side in local worktrees, with an iPhone app to steer them. Conductor announced a wind-down when Meta bought it on 2026-11-04, then CEO Charlie Holtz said on 2026-11-12 that development would continue, and release 0.94.2 confirmed on 2026-11-13 that Conductor is back.",
       "website": "https://www.conductor.build",
       "repo": null,
       "docs": "https://www.conductor.build/docs",
@@ -21609,7 +21609,7 @@
         "feel": 2,
         "polishRationale": "US App Store reviewers describe daily use, but user-filed GitHub issues report a Windows background service that never becomes ready (#1), a Codex sign-in failure (#3), and a project browser regression (#4).",
         "depthRationale": "Managed worktrees, diffs, a PR and merge flow, scheduled workflows, hosted sandboxes, team accounts and agent delegation. The queue is shipped, while Kanban is experimental and checkpoints are limited to cloud worktree archiving.",
-        "feelRationale": "Measured in a Linux Debian 12 Boat Sandbox (8 vCPU, 16 GB RAM, no GPU, software rendering on Mesa llvmpipe) on 2026-11-29 (v1.27.0): 3519 ms cold start, 2432 ms from prompt to a running Claude session in a new worktree, and 368 ms median worktree switch. Idle used 1965 MB RSS and 18.9% CPU, mostly in the main Electron process, and the logs showed EventEmitter leak warnings. The changelog also records past freezes with many worktrees."
+        "feelRationale": "Measured in a Linux Debian 12 Boat Sandbox (8 vCPU, 16 GB RAM, no GPU, software rendering on Mesa llvmpipe) on 2026-11-29 (v1.27.0). The stock background service failed on Debian 12 because it needs glibc 2.38 and Debian 12 ships glibc 2.36, so the run patched the binary to load glibc 2.39. Results: 3519 ms cold start, 2432 ms from prompt to a running Claude session in a new worktree, and 368 ms median worktree switch. Idle used 1965 MB RSS and 18.9% CPU, mostly in the main Electron process, and the logs showed EventEmitter leak warnings. The changelog also records past freezes with many worktrees."
       },
       "status": {
         "lifecycle": "active",
