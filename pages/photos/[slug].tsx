@@ -107,7 +107,7 @@ function UnlockForm({ slug, onReveal }: { slug: string; onReveal: (moveFocus: bo
           <button type="submit" className="mx-btn mx-btn-accent photo-unlock-button" aria-disabled={pending}
             data-error={error ? true : undefined} data-wrong={status === 'wrong' || undefined}>
             <LockIndicator state={opening ? 'unlocked' : 'locked'} size={12} />
-            <span>{status === 'limited' ? 'Wait' : error ? 'Retry' : 'Unlock'}</span>
+            <span className="photo-unlock-label">{status === 'limited' ? 'Wait' : error ? 'Retry' : 'Unlock'}</span>
           </button>
         </div>
         <p id="gallery-password-status" role="status" aria-live="polite" className="sr-only">

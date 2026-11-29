@@ -127,6 +127,9 @@
   flex: none;
 }
 
+/* Align the label's visible letters with the center of the lock. */
+.photo-unlock-label { translate: 0 0.5px; }
+
 .photo-unlock-button[data-error] {
   background-color: #9b342d;
   color: white;
