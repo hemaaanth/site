@@ -10,7 +10,7 @@ import { axes, DEFAULT_MUST, DEFAULT_WEIGHTS, RANK_DIMENSIONS, meetsMustHaves, o
 import { copySnapshot } from '../../lib/multiplexersSnapshot'
 import type { Tool, Weights } from '../../lib/multiplexers'
 
-const DORMANT = new Set(['dormant', 'abandoned', 'sunset'])
+const DORMANT = new Set(['dormant', 'abandoned', 'sunset', 'acquired'])
 
 const sameSet = (a: string[], b: string[]) => a.length === b.length && [...a].sort().every((v, i) => v === [...b].sort()[i])
 
@@ -89,7 +89,7 @@ export function useExplorer(tools: Tool[]) {
       return { tool, scored: s, overall: overall(s, weights), x, y, missing: meetsMustHaves(tool, must).missing, dimmed: DORMANT.has(tool.status.lifecycle) }
     })
     // Requirements are gates: a tool that misses one is not shown anywhere.
-    // Dormant, abandoned and sunset tools stay in, greyed, at the end.
+    // Dormant, abandoned, sunset and acquired tools stay in, greyed, at the end.
     // Ties go to the better product (the map's x), not the alphabet.
     const kept = all
       .filter((r) => r.missing.length === 0)

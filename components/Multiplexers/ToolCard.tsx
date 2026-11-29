@@ -2,7 +2,7 @@ import { X } from 'lucide-react'
 import { LinkExternal } from '../Links'
 import { Logo } from './Logo'
 import { Tier } from './Tier'
-import { DIMENSIONS, QUADRANTS, STAGE_WORD } from '../../lib/multiplexers'
+import { DIMENSIONS, lifecycleWord, QUADRANTS, STAGE_WORD } from '../../lib/multiplexers'
 import type { Scored, Tool } from '../../lib/multiplexers'
 
 interface ToolCardProps {
@@ -27,7 +27,7 @@ export function ToolCard({ tool, scored, overall, quadrant, onClose, onMore }: T
             {tool.name} <span>{QUADRANTS[quadrant].name}</span>
           </div>
           <div className="mx-card-meta">
-            {[tool.status.stage && tool.status.stage !== 'unknown' ? STAGE_WORD[tool.status.stage] : null, tool.status.lifecycle !== 'unknown' ? tool.status.lifecycle : null, tool.license, tool.pricing.model].filter(Boolean).join(' · ')}
+            {[tool.status.stage && tool.status.stage !== 'unknown' ? STAGE_WORD[tool.status.stage] : null, lifecycleWord(tool), tool.license, tool.pricing.model].filter(Boolean).join(' · ')}
           </div>
         </div>
         <button type="button" className="mx-icon-btn" onClick={onClose} aria-label="Close">
