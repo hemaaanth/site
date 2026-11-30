@@ -149,7 +149,11 @@ export default function PhotoGallery({ slug, tiles, locked }: {
     dialog.current.showModal()
     dialog.current.focus({ preventScroll: true })
     const variant = viewerVariant(photo, preview)
-    if (variant === null) return
+    if (variant === null) {
+      release(request.current)
+      request.current = null
+      return
+    }
     const entry = loadDetail(photo, variant)
     void entry.result.then(url => {
       if (request.current !== entry) return
@@ -274,6 +278,9 @@ export default function PhotoGallery({ slug, tiles, locked }: {
           if (event.target === event.currentTarget) event.currentTarget.close()
         }}
         onClose={() => {
+          if (dialog.current?.open) return
+          release(request.current)
+          request.current = null
           setActive(null)
           setDetail(null)
           canvas.current?.getContext('2d')?.clearRect(0, 0, canvas.current.width, canvas.current.height)
