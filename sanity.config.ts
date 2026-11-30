@@ -4,6 +4,7 @@ import { presentationTool } from 'sanity/presentation'
 import { schemaTypes } from './schemas'
 import { assist } from '@sanity/assist'
 import { locations, mainDocuments } from './lib/presentation/resolve'
+import { photoIdPattern } from './lib/photo-format.mjs'
 
 const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || 'ubrdxobo'
 const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET || 'production'
@@ -37,6 +38,14 @@ export default defineConfig({
   ],
   schema: {
     types: schemaTypes,
+    templates: templates => templates.filter(template => template.schemaType !== 'photoGallery'),
+  },
+  document: {
+    actions: (actions, context) => {
+      if (context.schemaType !== 'photoGallery') return actions
+      if (!photoIdPattern.test(context.documentId?.replace(/^drafts\./, '') ?? '') || context.releaseId) return []
+      return actions.filter(action => ['publish', 'unpublish', 'discardChanges', 'delete'].includes(action.action ?? ''))
+    },
   },
   form: {
     components: {
