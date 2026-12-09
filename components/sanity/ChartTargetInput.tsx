@@ -66,7 +66,7 @@ export function ChartTargetInput(props: ArrayOfPrimitivesInputProps) {
   }
 
   return (
-    <Stack space={3}>
+    <Stack gap={3}>
       {options.map((c) => (
         <Flex key={c.id} align="center" gap={3}>
           <Checkbox
@@ -74,7 +74,7 @@ export function ChartTargetInput(props: ArrayOfPrimitivesInputProps) {
             checked={selected.includes(c.id)}
             onChange={() => toggle(c.id)}
           />
-          <Stack space={1}>
+          <Stack gap={1}>
             <Text size={1}>
               {c.title}
               {c.missing ? ' — missing' : ''}

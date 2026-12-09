@@ -2,12 +2,11 @@ import { spawn } from 'node:child_process'
 import { createHash, randomBytes, scryptSync } from 'node:crypto'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import http from 'node:http'
-import https from 'node:https'
-import { syncBuiltinESMExports } from 'node:module'
 import { isAbsolute, join, relative, resolve } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
-import { pathToFileURL, urlToHttpOptions } from 'node:url'
+import { pathToFileURL } from 'node:url'
 import sharp from 'sharp'
+import { EnvHttpProxyAgent } from 'undici'
 
 import { photoObjectKey } from '../lib/photo-format.mjs'
 import { photoTeaser } from './photo-teaser.mjs'
@@ -179,18 +178,16 @@ if (fixtureDir) {
   })
   await new Promise((ready, fail) => adapter.once('error', fail).listen(0, '127.0.0.1', ready))
   adapter.unref()
-  const httpsRequest = https.request
-  https.request = function (input, options, callback) {
-    const request = typeof input === 'string' || input instanceof URL
-      ? { ...urlToHttpOptions(new URL(input)), ...options } : input
-    const hostname = request.hostname || request.host || 'localhost'
-    if (['127.0.0.1', 'localhost', '::1'].includes(hostname)) return httpsRequest.apply(this, arguments)
-    return http.request({
-      hostname: '127.0.0.1', port: adapter.address().port, method: request.method,
-      path: request.path, headers: { ...request.headers, host: hostname },
-    }, typeof options === 'function' ? options : callback)
+  // Sanity Client v8 supplies its own Undici dispatcher instead of using global fetch.
+  const dispatch = EnvHttpProxyAgent.prototype.dispatch
+  EnvHttpProxyAgent.prototype.dispatch = function (options, handler) {
+    const { hostname, host } = new URL(options.origin)
+    if (['127.0.0.1', 'localhost', '[::1]'].includes(hostname)) return dispatch.call(this, options, handler)
+    const headers = Array.isArray(options.headers)
+      ? [...options.headers, 'host', host]
+      : { ...options.headers, host }
+    return dispatch.call(this, { ...options, origin: `http://127.0.0.1:${adapter.address().port}`, headers }, handler)
   }
-  syncBuiltinESMExports()
 }
 
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {

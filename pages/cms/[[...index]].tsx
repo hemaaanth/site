@@ -1,6 +1,6 @@
 import { NextPage } from 'next'
 import Head from 'next/head'
-import { useEffect } from 'react'
+import { Suspense, useEffect } from 'react'
 import { Studio } from 'sanity'
 import config from '../../sanity.config'
 
@@ -40,7 +40,9 @@ const StudioPage: NextPage = () => {
         height: '100vh',
         overflow: 'hidden'
       }}>
-        <Studio config={config} />
+        <Suspense>
+          <Studio config={config} />
+        </Suspense>
       </div>
     </>
   )
