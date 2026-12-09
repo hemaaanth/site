@@ -25,8 +25,8 @@
 - `/styles`: Global styles and TailwindCSS customization
 
 ## Stack
-- Next.js `^16.2.9` with React `^19.2.7`
+- Next.js `^16.2.9` with React `19.3.1`
 - TypeScript `^6.0.3`
 - Tailwind CSS `^4.3.0` with `@tailwindcss/postcss`, typography, and touch plugins
-- Sanity `^6.0.0` with `next-sanity` `^13.1.0`
+- Sanity `7.0.0` with `next-sanity` `^13.5.2`
 - Mapbox GL, PostHog, Vercel OG, styled-components, and next-sitemap

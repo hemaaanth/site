@@ -251,7 +251,7 @@ export function AreaPolygonInput(props: StringInputProps) {
   const handleRetry = useCallback(() => setRetryNonce((n) => n + 1), []);
 
   return (
-    <Stack space={2}>
+    <Stack gap={2}>
       {!queryString && (
         <Card padding={3} tone="caution">
           <Text size={1}>Add a city title above before drawing an area.</Text>
