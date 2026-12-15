@@ -1,23 +1,28 @@
 import { ArrowUpRight, FileText } from "lucide-react";
-import Image from "next/image";
 import { Children, type ReactNode } from "react";
 import { useWebHaptics } from "web-haptics/react";
 
+import { BrandMark, type AboutBrand } from "./BrandMarks";
 import styles from "./about.module.css";
 
 const brands = {
-  goldsky: ["Goldsky", "https://goldsky.com", "goldsky.svg"],
-  groceryhero: ["GroceryHero", "https://getgroceryhero.com", "groceryhero.svg"],
-  helika: ["Helika", "https://helika.io", "helika.png"],
-  conduit: ["Conduit", "https://conduit.fi", "conduit.svg"],
-  novisto: ["Novisto", "https://novisto.com", "novisto.png"],
-  diagram: ["Diagram", "https://diagram.ca", "diagram.png"],
-  wef: ["World Economic Forum", "https://www.weforum.org", "wef.svg"],
-} as const;
+  goldsky: ["Goldsky", "https://goldsky.com"],
+  groceryhero: ["GroceryHero", "https://getgroceryhero.com"],
+  helika: ["Helika", "https://helika.io"],
+  conduit: ["Conduit", "https://conduit.fi"],
+  novisto: ["Novisto", "https://novisto.com"],
+  diagram: ["Diagram", "https://diagram.ca"],
+  wef: ["World Economic Forum", "https://www.weforum.org"],
+  deloitte: [
+    "Monitor Deloitte",
+    "https://www.deloitte.com/global/en/services/consulting/services/monitor-deloitte.html",
+  ],
+  reach: ["REACH Diagnostics", "https://reach25.org"],
+} satisfies Record<AboutBrand, [string, string]>;
 
-export function AboutLink({ brand }: { brand: keyof typeof brands }) {
+export function AboutLink({ brand }: { brand: AboutBrand }) {
   const { trigger } = useWebHaptics();
-  const [label, href, mark] = brands[brand];
+  const [label, href] = brands[brand];
 
   return (
     <a
@@ -28,17 +33,9 @@ export function AboutLink({ brand }: { brand: keyof typeof brands }) {
       rel="noopener noreferrer"
       onClick={() => trigger()}
     >
-      <span className={styles.tile}>
-        <Image
-          src={`/images/about/${mark}`}
-          alt=""
-          width={14}
-          height={14}
-          unoptimized
-        />
-      </span>
+      <BrandMark brand={brand} />
       {label}
-      <ArrowUpRight className={styles.arrow} size={12} aria-hidden="true" />
+      <ArrowUpRight className={styles.arrow} size={10} aria-hidden="true" />
     </a>
   );
 }
@@ -60,9 +57,7 @@ export function AboutReport({
       rel="noopener noreferrer"
       onClick={() => trigger()}
     >
-      <span className={styles.tile}>
-        <FileText size={15} aria-hidden="true" />
-      </span>
+      <FileText className={styles.mark} size={14} aria-hidden="true" />
       <span>{children}</span>
       <span className={styles.reportMeta}>
         PDF{" "}
@@ -105,7 +100,10 @@ export function AboutMilestone({
   return (
     <li className={styles.milestone}>
       <h2 className={styles.year}>
-        <time dateTime={year}>{year}</time>
+        <time dateTime={year}>
+          {year}
+          {current && "–now"}
+        </time>
       </h2>
       <span
         className={styles.node}

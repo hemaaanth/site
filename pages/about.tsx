@@ -105,7 +105,13 @@ export default function About() {
 
           <AboutMilestone
             year="2016"
-            lead="I worked at Monitor Deloitte as a strategy consultant, where I spent most of my time exploring open banking."
+            lead={
+              <>
+                I worked at <AboutLink brand="deloitte" /> as a strategy
+                consultant, where I spent most of my time exploring open
+                banking.
+              </>
+            }
           >
             <p>
               I helped large financial institutions in Canada, USA, and the
@@ -115,7 +121,12 @@ export default function About() {
 
           <AboutMilestone
             year="2014"
-            lead="I co-founded REACH Diagnostics, a diabetes screening and care platform for urban slum dwellers in India."
+            lead={
+              <>
+                I co-founded <AboutLink brand="reach" />, a diabetes screening
+                and care platform for urban slum dwellers in India.
+              </>
+            }
           >
             <p>
               REACH was selected as one of the top 6 teams out of 11,000+
