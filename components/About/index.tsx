@@ -5,7 +5,7 @@ import { useWebHaptics } from "web-haptics/react";
 import { LinkPill } from "../LinkPill";
 
 import { BrandMark, type AboutBrand } from "./BrandMarks";
-import { LiquidSpine } from "./LiquidSpine";
+import { beadRadius, columnWidth, LiquidSpine } from "./LiquidSpine";
 import styles from "./about.module.css";
 
 const brands = {
@@ -158,9 +158,9 @@ export function AboutMilestone({
           y1="0"
           y2="100%"
           stroke="currentColor"
-          strokeWidth="4.4"
+          strokeWidth={columnWidth}
         />
-        <circle cx="50%" cy="0" r="4.6" fill="currentColor" />
+        <circle cx="50%" cy="0" r={beadRadius} fill="currentColor" />
       </svg>
       <div className={styles.narrative}>
         <p className={styles.lead}>{lead}</p>
