@@ -2,6 +2,7 @@ import { ArrowUpRight, FileText } from "lucide-react";
 import { Children, type ReactNode, useRef } from "react";
 import { useWebHaptics } from "web-haptics/react";
 
+import { ContentSection } from "../Layouts";
 import { LinkPill } from "../LinkPill";
 
 import { BrandMark, type AboutBrand } from "./BrandMarks";
@@ -121,12 +122,14 @@ export function AboutTimeline({ children }: { children: ReactNode }) {
   const count = milestones.length;
 
   return (
-    <div className={styles.timelineFrame}>
-      {count > 1 && <LiquidSpine listRef={listRef} count={count} />}
-      <ol ref={listRef} className={styles.timeline} role="list">
-        {milestones}
-      </ol>
-    </div>
+    <ContentSection>
+      <div className={`list-content-wide ${styles.timelineFrame}`}>
+        {count > 1 && <LiquidSpine listRef={listRef} count={count} />}
+        <ol ref={listRef} className={styles.timeline} role="list">
+          {milestones}
+        </ol>
+      </div>
+    </ContentSection>
   );
 }
 

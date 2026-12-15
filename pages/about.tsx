@@ -5,7 +5,6 @@ import {
   AboutReports,
   AboutTimeline,
 } from "../components/About";
-import styles from "../components/About/about.module.css";
 import { Main } from "../components/Layouts";
 import { SEO } from "../components/SEO";
 
@@ -16,7 +15,7 @@ export default function About() {
       <Main>
         <header>
           <h1
-            className={`${styles.heading} mb-7 text-xl text-neutral-800 [font-variation-settings:'opsz'_32,_'wght'_500] sm:mb-10 dark:text-white`}
+            className="text-xl text-neutral-800 [font-variation-settings:'opsz'_32,_'wght'_500] dark:text-white sm:pb-6 sm:text-xl"
           >
             About
           </h1>
