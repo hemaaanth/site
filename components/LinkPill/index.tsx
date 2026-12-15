@@ -82,7 +82,7 @@ export function LinkPill({
     <a
       {...props}
       href={href}
-      target="_blank"
+      target={/^mailto:/i.test(href) ? undefined : "_blank"}
       rel={
         props.rel ? `noopener noreferrer ${props.rel}` : "noopener noreferrer"
       }

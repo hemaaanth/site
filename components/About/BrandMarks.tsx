@@ -77,7 +77,7 @@ const marks = {
       />
       <path
         d="M9.7 8c1.9-.7 5.8.1 5.8 1.9 0 1.2-.9 2.9-1.8 2.7-1.6-.4-4.2-2.9-4.2-3.9Z"
-        fill="var(--text)"
+        fill="var(--ink, currentColor)"
       />
       <ellipse
         cx="9.9"
@@ -102,7 +102,7 @@ const marks = {
     <>
       <path
         d="M1.1 2.8h4.4c3.6 0 5.7 1.8 5.7 5.1 0 3.4-2.1 5.3-5.7 5.3H1.1Zm3 2.5v5.4h1.2c1.8 0 2.8-.9 2.8-2.8 0-1.8-1-2.6-2.8-2.6Z"
-        fill="var(--text)"
+        fill="var(--ink, currentColor)"
         fillRule="evenodd"
       />
       <circle cx="13.8" cy="11.7" r="1.6" fill="#86bc25" />

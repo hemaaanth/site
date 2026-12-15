@@ -4,10 +4,8 @@
   --text: var(--color-neutral-800);
   --muted: var(--color-neutral-600);
   --hairline: #dededc;
-  --spine: #c5ccc5;
-  --node: #7e8b81;
+  --track: #c5ccc5;
   --current: #2f6b45;
-  --current-ring: rgb(47 107 69 / 18%);
   --spine-x: 6px;
   --node-y: 14px;
 
@@ -37,10 +35,8 @@
   --text: #dfdfde;
   --muted: #9b9b9b;
   --hairline: #303030;
-  --spine: #424b43;
-  --node: #79877d;
+  --track: #424b43;
   --current: #74b98a;
-  --current-ring: rgb(116 185 138 / 18%);
   color-scheme: dark;
 }
 
@@ -51,40 +47,46 @@
     --text: #dfdfde;
     --muted: #9b9b9b;
     --hairline: #303030;
-    --spine: #424b43;
-    --node: #79877d;
+    --track: #424b43;
     --current: #74b98a;
-    --current-ring: rgb(116 185 138 / 18%);
     color-scheme: dark;
   }
 }
 
-/* End the line at the center of the last node. */
-.timeline[data-spine]::before {
-  content: "";
+.liquidSpine,
+.fallbackSpine {
   position: absolute;
-  grid-row: 1 / -2;
-  inset-block: var(--node-y) calc(-1 * var(--node-y));
-  inset-inline-start: calc(var(--spine-x) - 1px);
-  width: 2px;
-  background: var(--current);
-}
-
-.timeline[data-rewind]::before {
-  background: var(--spine);
-}
-
-.spineFill {
-  position: absolute;
-  z-index: 1;
-  inset-block-start: var(--node-y);
-  inset-inline-start: calc(var(--spine-x) - 1px);
-  width: 2px;
-  height: 0;
-  background: var(--current);
-  transform-origin: bottom;
-  will-change: transform;
+  inset-inline-start: var(--spine-x);
+  transform: translateX(-50%);
   pointer-events: none;
+  overflow: visible;
+}
+
+.liquidSpine {
+  inset-block: 0;
+  width: 32px;
+  height: 100%;
+  visibility: hidden;
+}
+
+.liquidSpine[data-measured] {
+  visibility: visible;
+}
+
+.liquidSpine[data-measured] + .timeline .fallbackSpine {
+  display: none;
+}
+
+/* The row-height SVGs meet at the next label before the live spine is measured. */
+.fallbackSpine {
+  inset-block-start: var(--node-y);
+  width: 12px;
+  height: 100%;
+  color: var(--current);
+}
+
+.milestone:last-child .fallbackSpine line {
+  display: none;
 }
 
 .milestone {
@@ -98,6 +100,7 @@
 }
 
 .year {
+  align-self: start;
   grid-column: 2;
   font-size: 0.875rem;
   font-weight: 500;
@@ -105,31 +108,6 @@
   white-space: nowrap;
   line-height: calc(2 * var(--node-y));
   color: var(--muted);
-}
-
-.node {
-  position: absolute;
-  z-index: 2;
-  inset-block-start: calc(var(--node-y) - 5px);
-  inset-inline-start: calc(var(--spine-x) - 5px);
-  width: 10px;
-  height: 10px;
-  border: 1.5px solid var(--node);
-  border-radius: 50%;
-  background: var(--page);
-  transition:
-    background-color 150ms ease,
-    border-color 150ms ease,
-    box-shadow 150ms ease;
-}
-
-.node[data-filled] {
-  border-color: var(--current);
-  background: var(--current);
-}
-
-.node[data-current][data-filled] {
-  box-shadow: 0 0 0 4px var(--current-ring);
 }
 
 .narrative {
@@ -152,6 +130,10 @@
   .timelineFrame {
     --spine-x: 92px;
     --node-y: 15px;
+  }
+
+  .liquidSpine {
+    width: 40px;
   }
 
   .milestone {
@@ -255,7 +237,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .node,
   .report,
   .report .arrow {
     transition: none;
