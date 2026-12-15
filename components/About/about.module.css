@@ -20,15 +20,6 @@
   position: relative;
 }
 
-:global(body.dark) :global(#__next):has(.timeline) {
-  background: var(--color-zinc-950);
-  color: #dfdfde;
-}
-
-:global(body.dark) .heading {
-  color: white;
-}
-
 :global(body.dark) .timelineFrame {
   --page: var(--color-zinc-950);
   --surface: var(--color-neutral-900);
@@ -71,6 +62,11 @@
 
 .liquidSpine[data-measured] {
   visibility: visible;
+}
+
+/* Keep the resting bead round by bypassing the vertical blur. */
+.liquidSpine g:has(> [data-liquid-column][height="0"]) {
+  filter: none;
 }
 
 .liquidSpine[data-measured] + .timeline .fallbackSpine {

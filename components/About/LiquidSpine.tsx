@@ -72,10 +72,12 @@ export function LiquidSpine({
 
       const first = centers[0];
       const last = centers[centers.length - 1];
-      const progress =
-        !motion.matches && maxScroll
-          ? Math.max(0, Math.min(1, window.scrollY / maxScroll))
-          : 0;
+      let progress = 0;
+      if (!motion.matches && maxScroll > 0) {
+        const scrollY = window.scrollY;
+        progress =
+          maxScroll - scrollY <= 2 ? 1 : Math.max(0, scrollY / maxScroll);
+      }
       const target = first + progress * (last - first);
 
       if (position === undefined || motion.matches) {
@@ -99,13 +101,14 @@ export function LiquidSpine({
         velocity = 0;
       }
 
-      const headY = Math.max(first, Math.min(last, position));
+      const headY = last - position <= 0.5 ? last : Math.max(first, position);
       const height = last - headY;
-      const stretch = 14 + 18 * Math.min(1, Math.abs(velocity) / 850);
+      const stretch = 14 + 18 * Math.min(1, Math.max(0, velocity) / 850);
       const previousBead = centers.findLast((center) => center < headY);
       const gap = headY - (previousBead ?? headY);
       const peel = Math.max(0, (gap / stretch - 0.5) * 2);
-      const neckLength = gap < stretch ? gap * (1 - peel * peel) : 0;
+      const neckLength =
+        height > 0 && gap < stretch ? gap * (1 - peel * peel) : 0;
 
       column.setAttribute("y", String(headY));
       column.setAttribute("height", String(height));
@@ -141,6 +144,7 @@ export function LiquidSpine({
 
     function resize() {
       dirty = true;
+      position = undefined;
       if (motion.matches) paint(performance.now());
       else schedule();
     }
