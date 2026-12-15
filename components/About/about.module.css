@@ -1,18 +1,18 @@
 .timeline {
-  --page: light-dark(var(--color-gray-50), var(--color-zinc-950));
-  --surface: light-dark(var(--color-neutral-100), var(--color-neutral-900));
-  --text: light-dark(var(--color-neutral-800), #dfdfde);
-  --muted: light-dark(var(--color-neutral-600), #9b9b9b);
-  --hairline: light-dark(#dededc, #303030);
-  --spine: light-dark(#c5ccc5, #424b43);
-  --node: light-dark(#7e8b81, #79877d);
-  --current: light-dark(#2f6b45, #74b98a);
+  --page: var(--color-gray-50);
+  --surface: var(--color-neutral-100);
+  --text: var(--color-neutral-800);
+  --muted: var(--color-neutral-600);
+  --hairline: #dededc;
+  --spine: #c5ccc5;
+  --node: #7e8b81;
+  --current: #2f6b45;
+  --current-ring: rgb(47 107 69 / 18%);
   --spine-x: 6px;
   --node-y: 14px;
 
   color-scheme: light;
   display: grid;
-  grid-template-rows: [first-node] repeat(5, auto) [last-node] auto;
   position: relative;
   color: var(--text);
 }
@@ -27,20 +27,38 @@
 }
 
 :global(body.dark) .timeline {
+  --page: var(--color-zinc-950);
+  --surface: var(--color-neutral-900);
+  --text: #dfdfde;
+  --muted: #9b9b9b;
+  --hairline: #303030;
+  --spine: #424b43;
+  --node: #79877d;
+  --current: #74b98a;
+  --current-ring: rgb(116 185 138 / 18%);
   color-scheme: dark;
 }
 
 @media (prefers-color-scheme: dark) {
   .timeline {
+    --page: var(--color-zinc-950);
+    --surface: var(--color-neutral-900);
+    --text: #dfdfde;
+    --muted: #9b9b9b;
+    --hairline: #303030;
+    --spine: #424b43;
+    --node: #79877d;
+    --current: #74b98a;
+    --current-ring: rgb(116 185 138 / 18%);
     color-scheme: dark;
   }
 }
 
-/* One grid area ends at the start of the final milestone. */
-.timeline::before {
+/* End the line at the center of the last node. */
+.timeline[data-spine]::before {
   content: "";
   position: absolute;
-  grid-row: first-node / last-node;
+  grid-row: 1 / -2;
   inset-block: var(--node-y) calc(-1 * var(--node-y));
   inset-inline-start: calc(var(--spine-x) - 1px);
   width: 2px;
@@ -80,7 +98,7 @@
 .node[data-current] {
   border-color: var(--current);
   background: var(--current);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--current) 18%, transparent);
+  box-shadow: 0 0 0 4px var(--current-ring);
 }
 
 .narrative {
@@ -127,10 +145,7 @@
 }
 
 .link {
-  --accent: light-dark(
-    var(--brand),
-    color-mix(in srgb, var(--brand) 68%, white)
-  );
+  --accent: var(--brand);
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -180,20 +195,42 @@
     transform 160ms ease;
 }
 
-.link:is(:hover, :focus-visible) {
-  background: color-mix(in srgb, var(--surface), var(--accent) 12%);
-  border-color: color-mix(in srgb, var(--hairline), var(--accent) 55%);
-  transform: translateY(-1px);
+:global(body.dark) .link {
+  --accent: var(--brand-dark);
 }
 
-.link:is(:hover, :focus-visible) .arrow {
-  color: var(--accent);
-  transform: translate(1.5px, -1.5px);
+@media (prefers-color-scheme: dark) {
+  .link {
+    --accent: var(--brand-dark);
+  }
+}
+
+@media (hover: hover) {
+  .link:hover {
+    background: color-mix(in srgb, var(--surface), var(--accent) 12%);
+    border-color: var(--accent);
+    border-color: color-mix(in srgb, var(--hairline), var(--accent) 55%);
+    transform: translateY(-1px);
+  }
+
+  .link:hover .arrow {
+    color: var(--accent);
+    transform: translate(1.5px, -1.5px);
+  }
 }
 
 .link:focus-visible {
+  background: color-mix(in srgb, var(--surface), var(--accent) 12%);
+  border-color: var(--accent);
+  border-color: color-mix(in srgb, var(--hairline), var(--accent) 55%);
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+  transform: translateY(-1px);
+}
+
+.link:focus-visible .arrow {
+  color: var(--accent);
+  transform: translate(1.5px, -1.5px);
 }
 
 .link:active {
@@ -210,31 +247,37 @@
 
 .pill[data-brand="goldsky"] {
   --brand: #a34712;
+  --brand-dark: #c0825e;
   --tile: #b84f19;
 }
 .pill[data-brand="groceryhero"] {
   --brand: #24734c;
+  --brand-dark: #6aa085;
   --tile: #267b54;
 }
 .pill[data-brand="helika"] {
   --brand: #643bb6;
+  --brand-dark: #967acd;
   --tile: #362258;
 }
 .pill[data-brand="conduit"] {
   --brand: #0341d9;
+  --brand-dark: #547ee5;
   --tile: #0445f5;
 }
 .pill[data-brand="novisto"] {
   --brand: #376a69;
+  --brand-dark: #779a99;
   --tile: #356565;
 }
 .pill[data-brand="diagram"] {
   --brand: #4842a5;
+  --brand-dark: #837ec2;
   --tile: #514ab0;
 }
 .pill[data-brand="wef"] {
-  --brand: #004b86;
-  --tile: #e0eefb;
+  --brand: #0057b8;
+  --brand-dark: #528dcf;
 }
 
 .reports {
@@ -246,6 +289,7 @@
 
 .report {
   --brand: #a53c43;
+  --brand-dark: #c27a7f;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   gap: 10px;

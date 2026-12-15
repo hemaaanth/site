@@ -1,18 +1,18 @@
 import { ArrowUpRight, FileText } from "lucide-react";
 import Image from "next/image";
-import type { ReactNode } from "react";
+import { Children, type ReactNode } from "react";
 import { useWebHaptics } from "web-haptics/react";
 
 import styles from "./about.module.css";
 
 const brands = {
   goldsky: ["Goldsky", "https://goldsky.com", "goldsky.svg"],
-  groceryhero: ["GroceryHero", "https://getgroceryhero.com", "groceryhero.png"],
+  groceryhero: ["GroceryHero", "https://getgroceryhero.com", "groceryhero.svg"],
   helika: ["Helika", "https://helika.io", "helika.png"],
   conduit: ["Conduit", "https://conduit.fi", "conduit.svg"],
   novisto: ["Novisto", "https://novisto.com", "novisto.png"],
   diagram: ["Diagram", "https://diagram.ca", "diagram.png"],
-  wef: ["World Economic Forum", "https://wef.org", "wef.svg"],
+  wef: ["World Economic Forum", "https://www.weforum.org", "wef.svg"],
 } as const;
 
 export function AboutLink({ brand }: { brand: keyof typeof brands }) {
@@ -73,7 +73,22 @@ export function AboutReport({
 }
 
 export function AboutTimeline({ children }: { children: ReactNode }) {
-  return <ol className={styles.timeline}>{children}</ol>;
+  const milestones = Children.toArray(children);
+
+  return (
+    <ol
+      className={styles.timeline}
+      role="list"
+      data-spine={milestones.length > 1 || undefined}
+      style={{
+        gridTemplateRows: milestones.length
+          ? `repeat(${milestones.length}, auto)`
+          : undefined,
+      }}
+    >
+      {milestones}
+    </ol>
+  );
 }
 
 export function AboutMilestone({
