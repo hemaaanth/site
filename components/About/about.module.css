@@ -1,10 +1,8 @@
-.timeline {
+.timelineFrame {
   --page: var(--color-gray-50);
   --surface: var(--color-neutral-100);
   --text: var(--color-neutral-800);
   --muted: var(--color-neutral-600);
-  --pill-wash: rgb(0 0 0 / 3%);
-  --pill-rule: rgb(0 0 0 / 9%);
   --hairline: #dededc;
   --spine: #c5ccc5;
   --node: #7e8b81;
@@ -14,9 +12,14 @@
   --node-y: 14px;
 
   color-scheme: light;
+  position: relative;
+  isolation: isolate;
+  color: var(--text);
+}
+
+.timeline {
   display: grid;
   position: relative;
-  color: var(--text);
 }
 
 :global(body.dark) :global(#__next):has(.timeline) {
@@ -28,13 +31,11 @@
   color: white;
 }
 
-:global(body.dark) .timeline {
+:global(body.dark) .timelineFrame {
   --page: var(--color-zinc-950);
   --surface: var(--color-neutral-900);
   --text: #dfdfde;
   --muted: #9b9b9b;
-  --pill-wash: rgb(255 255 255 / 4.5%);
-  --pill-rule: rgb(255 255 255 / 10%);
   --hairline: #303030;
   --spine: #424b43;
   --node: #79877d;
@@ -44,13 +45,11 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  .timeline {
+  .timelineFrame {
     --page: var(--color-zinc-950);
     --surface: var(--color-neutral-900);
     --text: #dfdfde;
     --muted: #9b9b9b;
-    --pill-wash: rgb(255 255 255 / 4.5%);
-    --pill-rule: rgb(255 255 255 / 10%);
     --hairline: #303030;
     --spine: #424b43;
     --node: #79877d;
@@ -68,7 +67,24 @@
   inset-block: var(--node-y) calc(-1 * var(--node-y));
   inset-inline-start: calc(var(--spine-x) - 1px);
   width: 2px;
+  background: var(--current);
+}
+
+.timeline[data-rewind]::before {
   background: var(--spine);
+}
+
+.spineFill {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: var(--node-y);
+  inset-inline-start: calc(var(--spine-x) - 1px);
+  width: 2px;
+  height: 0;
+  background: var(--current);
+  transform-origin: bottom;
+  will-change: transform;
+  pointer-events: none;
 }
 
 .milestone {
@@ -93,6 +109,7 @@
 
 .node {
   position: absolute;
+  z-index: 2;
   inset-block-start: calc(var(--node-y) - 5px);
   inset-inline-start: calc(var(--spine-x) - 5px);
   width: 10px;
@@ -100,11 +117,18 @@
   border: 1.5px solid var(--node);
   border-radius: 50%;
   background: var(--page);
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    box-shadow 150ms ease;
 }
 
-.node[data-current] {
+.node[data-filled] {
   border-color: var(--current);
   background: var(--current);
+}
+
+.node[data-current][data-filled] {
   box-shadow: 0 0 0 4px var(--current-ring);
 }
 
@@ -125,13 +149,13 @@
 }
 
 @media (min-width: 640px) {
-  .timeline {
-    --spine-x: 84px;
+  .timelineFrame {
+    --spine-x: 92px;
     --node-y: 15px;
   }
 
   .milestone {
-    grid-template-columns: 66px 42px minmax(0, 1fr);
+    grid-template-columns: 74px 42px minmax(0, 1fr);
   }
 
   .milestone:not(:last-child) {
@@ -151,11 +175,18 @@
   }
 }
 
-.link {
+.report {
+  --brand: #a53c43;
+  --brand-dark: #c27a7f;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 9px;
+  font-size: 0.8125rem;
+  line-height: 1.4;
   --accent: var(--brand);
-  display: inline-flex;
   align-items: center;
-  gap: 6px;
   border: 1px solid var(--hairline);
   background: var(--surface);
   color: var(--text);
@@ -168,20 +199,6 @@
     transform 160ms ease;
 }
 
-.pill {
-  --arrow-opacity: 0.43;
-  height: 22px;
-  gap: 4px;
-  padding-inline: 3px 5px;
-  border-radius: 9999px;
-  border-color: var(--pill-rule);
-  background: var(--pill-wash);
-  font-size: 0.8125rem;
-  line-height: 1;
-  vertical-align: middle;
-  white-space: nowrap;
-}
-
 .mark {
   flex: none;
   color: var(--accent);
@@ -190,39 +207,36 @@
 .arrow {
   flex: none;
   color: var(--muted);
-  opacity: var(--arrow-opacity, 1);
   transition:
     color 160ms ease,
-    opacity 160ms ease,
     transform 160ms ease;
 }
 
-:global(body.dark) .link {
+:global(body.dark) .report {
   --accent: var(--brand-dark);
 }
 
 @media (prefers-color-scheme: dark) {
-  .link {
+  .report {
     --accent: var(--brand-dark);
   }
 }
 
 @media (any-hover: hover) {
-  .link:hover {
+  .report:hover {
     background: color-mix(in srgb, var(--surface), var(--accent) 12%);
     border-color: var(--accent);
     border-color: color-mix(in srgb, var(--hairline), var(--accent) 55%);
     transform: translateY(-1px);
   }
 
-  .link:hover .arrow {
+  .report:hover .arrow {
     color: var(--accent);
-    opacity: 1;
     transform: translate(1.5px, -1.5px);
   }
 }
 
-.link:focus-visible {
+.report:focus-visible {
   background: color-mix(in srgb, var(--surface), var(--accent) 12%);
   border-color: var(--accent);
   border-color: color-mix(in srgb, var(--hairline), var(--accent) 55%);
@@ -231,61 +245,22 @@
   transform: translateY(-1px);
 }
 
-.link:focus-visible .arrow {
+.report:focus-visible .arrow {
   color: var(--accent);
-  opacity: 1;
   transform: translate(1.5px, -1.5px);
 }
 
-.link:active {
+.report:active {
   transform: scale(0.98);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .link,
-  .link .arrow {
+  .node,
+  .report,
+  .report .arrow {
     transition: none;
     transform: none !important;
   }
-}
-
-.pill[data-brand="goldsky"] {
-  --brand: #a34712;
-  --brand-dark: #c0825e;
-}
-.pill[data-brand="groceryhero"] {
-  --brand: #24734c;
-  --brand-dark: #6aa085;
-}
-.pill[data-brand="helika"] {
-  --brand: #a32974;
-  --brand-dark: #ee7bb8;
-}
-.pill[data-brand="conduit"] {
-  --brand: #0341d9;
-  --brand-dark: #547ee5;
-}
-.pill[data-brand="novisto"] {
-  --brand: #1b2669;
-  --brand-dark: #aebafc;
-}
-.pill[data-brand="diagram"] {
-  --brand: #4842a5;
-  --brand-dark: #837ec2;
-}
-.pill[data-brand="wef"] {
-  --brand: #0057b8;
-  --brand-dark: #528dcf;
-}
-
-.pill[data-brand="deloitte"] {
-  --brand: #49701b;
-  --brand-dark: #b7d980;
-}
-
-.pill[data-brand="reach"] {
-  --brand: #167568;
-  --brand-dark: #78c9ba;
 }
 
 .reports {
@@ -293,18 +268,6 @@
   gap: 7px;
   margin-top: 12px;
   max-width: 35rem;
-}
-
-.report {
-  --brand: #a53c43;
-  --brand-dark: #c27a7f;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: 10px;
-  padding: 9px 11px;
-  border-radius: 9px;
-  font-size: 0.8125rem;
-  line-height: 1.4;
 }
 
 .reportMeta {

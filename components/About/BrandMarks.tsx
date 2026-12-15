@@ -1,7 +1,5 @@
 import { useId } from "react";
 
-import styles from "./about.module.css";
-
 function GoldskyOrb() {
   const gradient = useId();
 
@@ -124,11 +122,11 @@ export type AboutBrand = keyof typeof marks;
 export function BrandMark({ brand }: { brand: AboutBrand }) {
   return (
     <svg
-      className={styles.mark}
       width="14"
       height="14"
       viewBox="0 0 16 16"
       aria-hidden="true"
+      focusable="false"
     >
       {marks[brand]}
     </svg>
